@@ -259,6 +259,7 @@ $ETAPAS = @(
         $req = Get-Content (Join-Path $App "requirements.txt") | Where-Object { $_ -notmatch '^\s*(--extra-index-url|torch==|torchaudio==)' }
         $req = $req | ForEach-Object { if ($_.Trim() -eq "gradio") { "gradio[mcp]" } else { $_ } }
         $req += "spaces"
+        $req += "setuptools<81"  # o librosa antigo do Chatterbox ainda usa o pkg_resources
         $req | Set-Content (Join-Path $CB "requisitos-local.txt") -Encoding ascii
         Cmd $UV @("pip", "install", "--python", $CPY, "-r", (Join-Path $CB "requisitos-local.txt")) } },
     @{ F = 2; N = "Ajustando o PyTorch para a placa de vídeo"; P = 6; A = { Torch-Cuda $CPY } },

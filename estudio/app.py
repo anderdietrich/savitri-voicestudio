@@ -6,7 +6,6 @@ Abre numa janela propria (pywebview). Servidor local: http://127.0.0.1:7870
 import json
 import os
 import re
-import secrets
 import shutil
 import subprocess
 import sys
@@ -108,7 +107,7 @@ if __name__ == "__main__":
 
 import uvicorn  # noqa: E402
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse  # noqa: E402
 
 if __name__ == "__main__":
     ABERTURA.passo(45, "Preparando suas pastas...")
@@ -207,11 +206,7 @@ HIST_LOCK = threading.Lock()
 
 
 def config():
-    c = ler_json(CFG_PATH, {})
-    if not c.get("chave_api"):
-        c["chave_api"] = secrets.token_urlsafe(24)
-        gravar_json(CFG_PATH, c)
-    return c
+    return ler_json(CFG_PATH, {})
 
 
 def listar_vozes():
@@ -517,22 +512,7 @@ def exportar(gid, formato):
 
 
 # ----------------------------------------------------------------- API web
-app = FastAPI(title="Savitri VoiceStudio", docs_url="/api/docs", redoc_url=None)
-
-
-@app.middleware("http")
-async def cors_api(request: Request, call_next):
-    publico = request.url.path.startswith("/api/v1/")
-    if publico and request.method == "OPTIONS":
-        resp = Response(status_code=204)
-    else:
-        resp = await call_next(request)
-    if publico:
-        resp.headers["Access-Control-Allow-Origin"] = "*"
-        resp.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Chave"
-        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-        resp.headers["Access-Control-Expose-Headers"] = "X-Duracao, X-Id"
-    return resp
+app = FastAPI(title="Savitri VoiceStudio", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -675,51 +655,6 @@ def api_exportar(gid: str, formato: str = "wav"):
     f, nome = exportar(gid, formato)
     mt = "audio/mpeg" if f.suffix == ".mp3" else "audio/wav"
     return FileResponse(f, media_type=mt, filename=nome)
-
-
-@app.get("/api/config")
-def api_config():
-    return {"chave_api": config()["chave_api"], "porta": PORTA}
-
-
-@app.post("/api/config/nova-chave")
-def api_nova_chave():
-    c = config()
-    c["chave_api"] = secrets.token_urlsafe(24)
-    gravar_json(CFG_PATH, c)
-    return {"chave_api": c["chave_api"]}
-
-
-# --- API publica para outros apps (exige a chave)
-def checar_chave(request: Request):
-    if request.headers.get("X-Chave") != config()["chave_api"]:
-        raise HTTPException(401, "Chave da API invalida. Veja a aba API do Estudio.")
-
-
-@app.get("/api/v1/vozes")
-def v1_vozes(request: Request):
-    checar_chave(request)
-    return [{"id": v["id"], "nome": v["nome"], "duracao": v.get("duracao")} for v in listar_vozes()]
-
-
-@app.post("/api/v1/tts")
-async def v1_tts(request: Request):
-    """Gera e devolve o audio direto. JSON: texto, motor (chatterbox|qwen3), voz (id ou nome),
-    formato (wav|mp3|ura), velocidade, pausa, expressividade, cfg, temperatura, semente."""
-    checar_chave(request)
-    d = await request.json()
-    params = {k: d[k] for k in ("velocidade", "pausa", "expressividade", "cfg", "temperatura", "semente") if k in d}
-    pedido = {"texto": d.get("texto"), "motor": d.get("motor", "chatterbox"), "voz": d.get("voz"), "params": params}
-    j = novo_job(pedido)
-    while j["estado"] not in ("concluido", "erro", "cancelado"):
-        time.sleep(0.3)
-    if j["estado"] != "concluido":
-        return JSONResponse({"erro": j["erro"] or j["estado"]}, status_code=400)
-    f, nome = exportar(j["resultado"]["id"], d.get("formato", "wav"))
-    resp = FileResponse(f, media_type="audio/mpeg" if f.suffix == ".mp3" else "audio/wav", filename=nome)
-    resp.headers["X-Duracao"] = str(j["resultado"]["duracao"])
-    resp.headers["X-Id"] = j["resultado"]["id"]
-    return resp
 
 
 # ----------------------------------------------------------------- janela

@@ -32,7 +32,6 @@ Clone o repositório e dê dois cliques em `instalar.bat`. Ele abre a mesma jane
 - **Clonagem de voz**: salve várias gravações e use nos dois motores
 - **Histórico** com player, busca e reaproveitamento do texto
 - Exportação em **WAV**, **MP3** e **URA** (WAV 8 kHz mono para telefonia)
-- **API local com chave** para usar em outros apps (`POST /api/v1/tts`)
 - Só um modelo fica carregado por vez, para caber em placas com pouca memória
 
 ## Estrutura
@@ -43,7 +42,7 @@ estudio/worker.py     roda dentro do ambiente de cada modelo
 estudio/web/          interface (HTML/CSS/JS)
 instalador/           instalador gráfico (configurar.ps1) e script do Setup.exe (savitri.iss)
 qwen3/, chatterbox-ptbr/, cache-modelos/   criados pelo instalador (fora do Git)
-dados/                vozes, áudios, histórico e chave da API (fora do Git)
+dados/                vozes, áudios e histórico (fora do Git)
 ```
 
 ### Gerar o Setup.exe
@@ -56,16 +55,6 @@ set ESTUDIO_FAKE=1
 set ESTUDIO_DADOS=%TEMP%\savitri-teste
 estudio\.venv\Scripts\python.exe estudio\app.py --navegador
 ```
-
-## API
-Com o estúdio aberto:
-```bash
-curl -X POST http://127.0.0.1:7870/api/v1/tts \
-  -H "Content-Type: application/json" -H "X-Chave: SUA_CHAVE" \
-  -d '{"texto":"Olá! Seu pedido foi confirmado.","motor":"chatterbox","formato":"mp3"}' \
-  -o resposta.mp3
-```
-A chave fica na tela **API e integração**. Documentação interativa: `http://127.0.0.1:7870/api/docs`.
 
 ## Uso responsável
 Clone apenas vozes de pessoas que autorizaram o uso (inclusive comercial), de preferência por escrito.

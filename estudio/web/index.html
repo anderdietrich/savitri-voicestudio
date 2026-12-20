@@ -222,9 +222,6 @@ details.av2[open] summary::after{transform:rotate(-135deg)}
 code,pre{font-family:"Cascadia Code",Consolas,monospace;background:#18151a;border:1px solid var(--line);border-radius:10px}
 code{padding:2px 7px;font-size:12.5px}
 pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
-.apic{padding:20px}
-.apic label{display:block;color:var(--mut);font-size:12.5px;margin:16px 0 6px;font-weight:500}
-.apic label:first-child{margin-top:0}
 
 .toast{position:fixed;left:50%;top:60px;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:#2f2a33;border:1px solid var(--line2);border-radius:12px;padding:10px 16px;max-width:560px;z-index:60;transition:.2s;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0008}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -273,7 +270,6 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
     <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></symbol>
     <symbol id="i-livro" viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></symbol>
     <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
-    <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.5 12.5 9-9M16 7l3 3M14 9l2 2"/></symbol>
   </defs>
 </svg>
 
@@ -290,11 +286,8 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
     <button class="rbtn" data-pg="hist" data-tip="Histórico"><svg class="i"><use href="#i-hist"/></svg></button>
     <div class="rsep"></div>
     <button class="rbtn" onclick="abrirPasta('saidas')" data-tip="Abrir pasta dos áudios"><svg class="i"><use href="#i-pasta"/></svg></button>
-    <div class="rsep"></div>
-    <button class="rbtn" data-pg="api" data-tip="API e integração"><svg class="i"><use href="#i-api"/></svg></button>
     <div class="fim">
       <button class="rbtn" id="btnMotores" data-tip="Motores de voz"><svg class="i"><use href="#i-chip"/></svg><span class="ponto" id="pontoMotor"></span></button>
-      <button class="rbtn" data-pg="api" data-tip="Chave da API"><svg class="i"><use href="#i-chave"/></svg></button>
     </div>
   </nav>
 
@@ -327,7 +320,7 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
             <div class="box criar">
               <button class="citem" onclick="ir('vozes')"><span class="tile t-azul"><svg class="i"><use href="#i-clone"/></svg></span><div><b>Clonagem de voz</b><span>Use de 5 a 15 segundos de fala nítida.</span></div></button>
               <button class="citem" onclick="novoTexto()"><span class="tile t-roxo"><svg class="i"><use href="#i-voz"/></svg></span><div><b>Gerar fala</b><span>Texto em áudio, em português do Brasil.</span></div></button>
-              <button class="citem" onclick="ir('api')"><span class="tile t-verde"><svg class="i"><use href="#i-api"/></svg></span><div><b>Integração</b><span>Use as vozes em outros apps pela API.</span></div></button>
+              <button class="citem" onclick="ir('hist')"><span class="tile t-verde"><svg class="i"><use href="#i-hist"/></svg></span><div><b>Histórico</b><span>Ouça, baixe e reaproveite seus áudios.</span></div></button>
             </div></div>
         </div>
         <div class="h3">Áreas de trabalho</div>
@@ -410,23 +403,6 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
         <div id="listaHist"></div>
       </div></section>
 
-      <!-- API -->
-      <section class="pg" id="pg-api"><div class="cont">
-        <p class="mut" style="margin:4px 0 16px">Use o Savitri VoiceStudio em outros programas deste computador. O estúdio precisa estar aberto.</p>
-        <div class="box apic">
-          <label>Endereço</label><code id="apiUrl"></code>
-          <label>Chave da API (cabeçalho <code>X-Chave</code>)</label>
-          <div class="row"><code id="apiKey" style="flex:1;padding:8px 12px">•••</code>
-            <button class="btn sm" onclick="copiar(cfg.chave_api)"><svg class="i s"><use href="#i-copia"/></svg>Copiar</button>
-            <button class="btn sm dan" onclick="novaChave()"><svg class="i s"><use href="#i-reset"/></svg>Gerar nova chave</button></div>
-          <label>Gerar áudio — <code>POST /api/v1/tts</code> (devolve o arquivo de áudio)</label><pre id="exCurl"></pre>
-          <label>JavaScript (fetch)</label><pre id="exJs"></pre>
-          <p class="mut" style="font-size:12.5px;margin:16px 0 0">Campos: <code>texto</code>, <code>motor</code> (<code>chatterbox</code> | <code>qwen3</code>), <code>voz</code> (id ou nome),
-            <code>formato</code> (<code>wav</code> | <code>mp3</code> | <code>ura</code> = WAV 8 kHz mono), <code>velocidade</code>, <code>pausa</code>,
-            <code>expressividade</code>, <code>cfg</code>, <code>temperatura</code>, <code>semente</code>.
-            Lista de vozes: <code>GET /api/v1/vozes</code>. Documentação completa: <a href="#" onclick="window.open('/api/docs','_blank');return false" style="color:var(--acc)">/api/docs</a>.</p>
-        </div>
-      </div></section>
     </main>
   </section>
 </div>
@@ -478,9 +454,9 @@ const fmtData = d => new Date(d).toLocaleString('pt-BR', {dateStyle:'short', tim
 const quando = d => { const m = (Date.now() - new Date(d)) / 60000; if (m < 1) return 'agora'; if (m < 60) return `há ${Math.round(m)} min`;
   if (m < 1440) return `há ${Math.round(m/60)} h`; return `há ${Math.round(m/1440)} dia${m >= 2880 ? 's' : ''}`; };
 const NOMES_EST = {parado:'desligado', iniciando:'iniciando…', carregando:'carregando…', pronto:'pronto', erro:'erro'};
-const TITULOS = {inicio:'Início', gerar:'Gerar fala', vozes:'Clonagem de voz', hist:'Histórico', api:'API e integração'};
+const TITULOS = {inicio:'Início', gerar:'Gerar fala', vozes:'Clonagem de voz', hist:'Histórico'};
 
-let ST = {motores:{}}, VOZES = [], HIST = [], cfg = {}, jobAtual = null, takeAtual = null, filtroRec = 'todos';
+let ST = {motores:{}}, VOZES = [], HIST = [], jobAtual = null, takeAtual = null, filtroRec = 'todos';
 let motorSel = localStorage.getItem('motor') || 'chatterbox';
 let vozSel = localStorage.getItem('voz') || '';
 
@@ -500,7 +476,6 @@ function ir(pg) {
   $$('.pg').forEach(s => s.classList.toggle('on', s.id === 'pg-' + pg));
   $('#titulo').textContent = TITULOS[pg]; localStorage.setItem('pg', pg); fecharPops();
   if (pg === 'hist') carregarHist();
-  if (pg === 'api') carregarApi();
   if (pg === 'inicio') desenharInicio();
   if (pg === 'gerar') setTimeout(() => $('#texto').focus(), 30);
 }
@@ -848,31 +823,6 @@ function desenharInicio() {
     || `<div class="mini-card"><span class="av pad g">VP</span><div class="tx"><b>Voz padrão</b><small>Chatterbox pt-BR</small></div><button class="btn sm" onclick="usarVoz('')">Usar voz</button></div>`;
 }
 
-// ---------- api
-async function carregarApi() {
-  cfg = await api('/api/config');
-  const base = `http://127.0.0.1:${cfg.porta}`;
-  $('#apiUrl').textContent = base; $('#apiKey').textContent = cfg.chave_api;
-  $('#exCurl').textContent =
-`curl -X POST ${base}/api/v1/tts ^
-  -H "Content-Type: application/json" -H "X-Chave: ${cfg.chave_api}" ^
-  -d "{\\"texto\\": \\"Olá! Seu pedido foi confirmado.\\", \\"motor\\": \\"chatterbox\\", \\"formato\\": \\"mp3\\"}" ^
-  -o resposta.mp3`;
-  $('#exJs').textContent =
-`const r = await fetch("${base}/api/v1/tts", {
-  method: "POST",
-  headers: { "Content-Type": "application/json", "X-Chave": "${cfg.chave_api}" },
-  body: JSON.stringify({ texto: "Olá! Seu pedido foi confirmado.", motor: "chatterbox", voz: "Ana - atendimento", formato: "mp3" })
-});
-const audio = await r.blob();            // arquivo MP3
-new Audio(URL.createObjectURL(audio)).play();`;
-}
-async function novaChave() {
-  if (!confirm('Gerar uma nova chave? Os programas que usam a chave atual vão parar de funcionar até você atualizar.')) return;
-  await api('/api/config/nova-chave', {method:'POST'}); carregarApi(); toast('Nova chave gerada.', 'ok');
-}
-function copiar(t) { navigator.clipboard.writeText(t).then(() => toast('Copiado!', 'ok')); }
-
 // ---------- inicio do app
 (async () => {
   if (localStorage.getItem('painel') === '0') painel(false);
@@ -880,7 +830,7 @@ function copiar(t) { navigator.clipboard.writeText(t).then(() => toast('Copiado!
   await carregarVozes();
   await carregarHist();
   desenharMotor();
-  ir(localStorage.getItem('pg') || 'inicio');
+  ir((TITULOS[localStorage.getItem('pg')] ? localStorage.getItem('pg') : 'inicio'));
   setInterval(() => { if (!jobAtual) status(); }, 3000);
   const st = ST.job_ativo; if (st) { ir('gerar'); acompanhar(st.id); }
 })();

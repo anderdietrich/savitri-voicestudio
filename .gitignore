@@ -1,0 +1,10 @@
+# ambientes Python e modelos (sao baixados pelo instalar.bat)
+.venv/
+qwen3/
+chatterbox-ptbr/
+cache-modelos/
+# dados do usuario: vozes, audios gerados, historico, chave da API
+dados/
+instalacao.log
+__pycache__/
+*.pyc

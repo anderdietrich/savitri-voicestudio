@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savitri VoiceStudio</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a; --txt:#e8eaef; --mut:#9aa1ae;
+  --acc:#f2a93b; --acc2:#ffcf7a; --ok:#4cc38a; --err:#ff6b6b; --info:#6aa9ff; --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),#c9621e);display:grid;place-items:center}
+.logo b{font-size:15px;letter-spacing:.2px}.logo small{display:block;color:var(--mut);font-size:11px}
+nav button{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;margin:2px 0;border:0;border-radius:9px;background:none;color:var(--mut);cursor:pointer;text-align:left}
+nav button:hover{background:var(--panel2);color:var(--txt)}
+nav button.on{background:var(--panel2);color:var(--txt);box-shadow:inset 3px 0 0 var(--acc)}
+.motores{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.mstat{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);padding:5px 8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block;margin-right:6px}
+.dot.pronto{background:var(--ok)}.dot.carregando,.dot.iniciando{background:var(--acc);animation:pulse 1s infinite}.dot.erro{background:var(--err)}
+@keyframes pulse{50%{opacity:.3}}
+.lnk{background:none;border:0;color:var(--mut);cursor:pointer;font-size:11px;text-decoration:underline}
+main{overflow:auto;padding:26px 32px 40px}
+h1{font-size:21px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.motor{border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--panel2);position:relative}
+.motor.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.motor b{display:block}.motor span{color:var(--mut);font-size:12px}
+.motor .tag{position:absolute;top:10px;right:10px;font-size:11px;color:var(--err)}
+label{display:block;color:var(--mut);font-size:12px;margin:12px 0 5px}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical;min-height:170px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel2);padding:8px 14px;border-radius:9px;cursor:pointer}
+.btn:hover{border-color:#3a4150}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1b1206;font-weight:600}
+.btn.pri:hover{background:var(--acc2)}
+.btn.dan{color:var(--err)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:12px}
+.meta{color:var(--mut);font-size:12px}
+details summary{cursor:pointer;color:var(--mut);margin-top:12px}
+.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px}
+.sl label{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.prog{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+audio{width:100%;margin:8px 0;height:40px}
+.res{display:none}
+.vozes{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.voz{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.voz b{font-size:15px}.voz p{margin:6px 0;color:var(--mut);font-size:12px;max-height:54px;overflow:auto}
+.hist{display:flex;flex-direction:column;gap:10px}
+.hi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.hi .t{white-space:pre-wrap;max-height:66px;overflow:hidden;margin:4px 0 2px}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--mut);margin-right:4px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--info);padding:12px 16px;border-radius:10px;max-width:420px;display:none;z-index:9}
+.toast.err{border-left-color:var(--err)}.toast.ok{border-left-color:var(--ok)}
+code,pre{background:var(--bg);border:1px solid var(--line);border-radius:8px}
+code{padding:1px 6px}pre{padding:12px;overflow:auto;font-size:12px}
+.hint{background:#1d1a12;border:1px solid #3d321a;color:#e9d7ae;border-radius:10px;padding:10px 12px;font-size:12px}
+.empty{color:var(--mut);text-align:center;padding:30px}
+.tab{display:none}.tab.on{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">
+      <div class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b1206" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
+      <div><b>Savitri VoiceStudio</b><small>vozes em português do Brasil</small></div>
+    </div>
+    <nav>
+      <button data-tab="gerar" class="on">🎙️ Gerar fala</button>
+      <button data-tab="vozes">👤 Vozes</button>
+      <button data-tab="hist">🕘 Histórico</button>
+      <button data-tab="api">🔌 API / Integração</button>
+    </nav>
+    <div class="motores" id="mstat"></div>
+  </aside>
+
+  <main>
+    <!-- GERAR -->
+    <section class="tab on" id="tab-gerar">
+      <h1>Gerar fala</h1>
+      <p class="sub">Escreva ou cole o texto. Textos longos são divididos em frases e juntados num áudio só.</p>
+      <div class="card">
+        <div class="grid2" id="motores"></div>
+        <label>Voz</label>
+        <div class="row"><select id="voz" style="flex:1"></select><button class="btn" onclick="irPara('vozes')">+ Cadastrar voz</button></div>
+        <div class="row" style="margin-top:12px">
+          <label style="margin:0">Texto</label><span class="spacer"></span>
+          <span class="meta" id="contagem">0 caracteres</span>
+          <button class="btn sm" onclick="document.getElementById('arqtxt').click()">Abrir arquivo .txt</button>
+          <input type="file" id="arqtxt" accept=".txt,text/plain" hidden>
+        </div>
+        <textarea id="texto" style="margin-top:6px" placeholder="Olá! Seja bem-vindo..."></textarea>
+        <details>
+          <summary>Ajustes</summary>
+          <div class="sliders" style="margin-top:6px">
+            <div class="sl"><label>Velocidade <span id="v-velocidade">1.00x</span></label><input type="range" id="velocidade" min="0.75" max="1.30" step="0.05" value="1"></div>
+            <div class="sl"><label>Pausa entre frases <span id="v-pausa">0.25 s</span></label><input type="range" id="pausa" min="0" max="1.2" step="0.05" value="0.25"></div>
+            <div class="sl"><label>Semente (0 = variar) </label><input type="number" id="semente" min="0" value="0"></div>
+            <div class="sl cb"><label>Expressividade <span id="v-expressividade">0.50</span></label><input type="range" id="expressividade" min="0.25" max="1.5" step="0.05" value="0.5"></div>
+            <div class="sl cb"><label>Fidelidade ao ritmo <span id="v-cfg">0.50</span></label><input type="range" id="cfg" min="0" max="1" step="0.05" value="0.5"></div>
+            <div class="sl cb"><label>Variação <span id="v-temperatura">0.80</span></label><input type="range" id="temperatura" min="0.3" max="1.2" step="0.05" value="0.8"></div>
+          </div>
+          <p class="meta cb">Expressividade alta deixa a fala mais emotiva e rápida. Para narração calma, baixe a expressividade e a fidelidade ao ritmo (~0.3).</p>
+        </details>
+        <div class="row" style="margin-top:16px">
+          <button class="btn pri" id="btnGerar" onclick="gerar()">Gerar áudio</button>
+          <button class="btn" id="btnCancelar" onclick="cancelar()" style="display:none">Cancelar</button>
+          <span class="meta" id="estimativa"></span>
+        </div>
+        <div id="progbox" style="display:none">
+          <div class="prog"><i id="prog"></i></div>
+          <div class="meta" id="progmsg"></div>
+        </div>
+      </div>
+      <div class="card res" id="resultado">
+        <div class="row"><b>Resultado</b><span class="spacer"></span><span class="meta" id="resmeta"></span></div>
+        <audio id="player" controls></audio>
+        <div class="row" id="resbtns"></div>
+      </div>
+    </section>
+
+    <!-- VOZES -->
+    <section class="tab" id="tab-vozes">
+      <h1>Vozes</h1>
+      <p class="sub">Cadastre gravações para clonar. Funcionam nos dois motores.</p>
+      <div class="card">
+        <b>Nova voz</b>
+        <div class="hint" style="margin-top:10px">Use de 5 a 15 segundos de fala clara, sem música nem eco, de preferência com sotaque brasileiro.
+          A <b>transcrição exata</b> melhora muito o Qwen3-TTS. Só clone vozes de quem autorizou o uso (inclusive comercial).</div>
+        <div class="grid2">
+          <div><label>Nome</label><input type="text" id="vnome" placeholder="Ex.: Ana - atendimento"></div>
+          <div><label>Arquivo de áudio (WAV, MP3, M4A, OGG...)</label><input type="file" id="varq" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.opus,.webm"></div>
+        </div>
+        <label>Transcrição exata do que é falado na gravação</label>
+        <textarea id="vtrans" style="min-height:70px"></textarea>
+        <label>Observações (opcional)</label>
+        <input type="text" id="vobs" placeholder="Ex.: autorização assinada em 10/12/2026">
+        <div class="row" style="margin-top:14px"><button class="btn pri" onclick="salvarVoz()">Salvar voz</button>
+          <span class="spacer"></span><button class="btn sm" onclick="abrirPasta('vozes')">Abrir pasta das vozes</button></div>
+      </div>
+      <div class="vozes" id="listaVozes"></div>
+    </section>
+
+    <!-- HISTORICO -->
+    <section class="tab" id="tab-hist">
+      <h1>Histórico</h1>
+      <p class="sub">Todos os áudios gerados ficam salvos aqui.</p>
+      <div class="row" style="margin-bottom:12px"><input type="text" id="busca" placeholder="Buscar no texto ou na voz..." style="max-width:360px">
+        <span class="spacer"></span><button class="btn sm" onclick="abrirPasta('saidas')">Abrir pasta dos áudios</button></div>
+      <div class="hist" id="listaHist"></div>
+    </section>
+
+    <!-- API -->
+    <section class="tab" id="tab-api">
+      <h1>API / Integração</h1>
+      <p class="sub">Use o Savitri VoiceStudio a partir de outros programas neste computador (o estúdio precisa estar aberto).</p>
+      <div class="card">
+        <label>Endereço</label><code id="apiUrl"></code>
+        <label>Chave da API (cabeçalho <code>X-Chave</code>)</label>
+        <div class="row"><code id="apiKey" style="flex:1;padding:8px">•••</code>
+          <button class="btn sm" onclick="copiar(cfg.chave_api)">Copiar</button>
+          <button class="btn sm dan" onclick="novaChave()">Gerar nova chave</button></div>
+        <label>Gerar áudio — <code>POST /api/v1/tts</code> (devolve o arquivo de áudio)</label>
+        <pre id="exCurl"></pre>
+        <label>JavaScript (fetch)</label>
+        <pre id="exJs"></pre>
+        <p class="meta">Campos: <code>texto</code>, <code>motor</code> (<code>chatterbox</code> | <code>qwen3</code>), <code>voz</code> (id ou nome),
+          <code>formato</code> (<code>wav</code> | <code>mp3</code> | <code>ura</code> = WAV 8 kHz mono para telefonia), <code>velocidade</code>, <code>pausa</code>,
+          <code>expressividade</code>, <code>cfg</code>, <code>temperatura</code>, <code>semente</code>.
+          Lista de vozes: <code>GET /api/v1/vozes</code>. Documentação completa: <a href="#" onclick="abrirDocs();return false" style="color:var(--acc)">/api/docs</a>.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = {motores:{}}, VOZES = [], HIST = [], cfg = {}, motorSel = localStorage.getItem('motor') || 'chatterbox', jobAtual = null;
+
+async function api(url, opt = {}) {
+  const r = await fetch(url, opt);
+  if (!r.ok) {
+    let m = r.statusText; try { const j = await r.json(); m = j.detail || j.erro || m; } catch (e) {}
+    throw new Error(m);
+  }
+  return r.headers.get('content-type')?.includes('json') ? r.json() : r;
+}
+function toast(msg, tipo = '') {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast ' + tipo; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', tipo === 'err' ? 9000 : 4000);
+}
+function irPara(tab) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + tab));
+  if (tab === 'hist') carregarHist();
+  if (tab === 'api') carregarApi();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => irPara(b.dataset.tab));
+const fmtDur = s => { s = Math.round(s); return s >= 60 ? `${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s` : `${s} s`; };
+const fmtData = d => new Date(d).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'});
+
+// ---------- status dos motores
+const NOMES_EST = {parado:'desligado', iniciando:'iniciando', carregando:'carregando', pronto:'pronto', erro:'erro'};
+async function status() {
+  try { ST = await api('/api/status'); } catch (e) { return; }
+  $('#mstat').innerHTML = '<div class="meta" style="padding:0 8px 4px">Motores</div>' + Object.entries(ST.motores).map(([k, m]) =>
+    `<div class="mstat" title="${esc(m.erro || m.dispositivo || '')}"><span><i class="dot ${m.estado}"></i>${esc(m.nome)}</span>
+     <span>${m.instalado ? esc(NOMES_EST[m.estado] || m.estado) : 'não instalado'}${m.estado === 'pronto' ? ` <button class="lnk" onclick="descarregar('${k}')">liberar</button>` : ''}</span></div>`).join('');
+  desenharMotores();
+}
+async function descarregar(m) { await api(`/api/motores/${m}/descarregar`, {method:'POST'}); status(); }
+
+function desenharMotores() {
+  const info = {
+    chatterbox: 'Modelo próprio para o Brasil. Tem voz padrão e também clona vozes.',
+    qwen3: 'Clona a voz cadastrada. Precisa de uma voz de referência.'
+  };
+  $('#motores').innerHTML = Object.entries(ST.motores).map(([k, m]) =>
+    `<div class="motor ${k === motorSel ? 'on' : ''}" onclick="escolherMotor('${k}')">
+      ${m.instalado ? '' : '<span class="tag">não instalado</span>'}
+      <b>${esc(m.nome)}</b><span>${info[k] || ''}</span></div>`).join('');
+  document.querySelectorAll('.cb').forEach(e => e.style.display = motorSel === 'chatterbox' ? '' : 'none');
+  desenharVozSelect();
+  estimar();
+}
+function escolherMotor(k) { motorSel = k; localStorage.setItem('motor', k); desenharMotores(); }
+
+// ---------- vozes
+async function carregarVozes() {
+  VOZES = await api('/api/vozes');
+  desenharVozSelect();
+  $('#listaVozes').innerHTML = VOZES.length ? VOZES.map(v => `
+    <div class="voz">
+      <div class="row"><b>${esc(v.nome)}</b><span class="spacer"></span><span class="meta">${v.duracao}s</span></div>
+      <audio controls preload="none" src="/api/vozes/${v.id}/audio"></audio>
+      <p>${v.transcricao ? esc(v.transcricao) : '<i>sem transcrição</i>'}</p>
+      ${v.observacoes ? `<p>📝 ${esc(v.observacoes)}</p>` : ''}
+      <div class="row"><button class="btn sm" onclick="usarVoz('${v.id}')">Usar</button>
+        <button class="btn sm" onclick="editarVoz('${v.id}')">Editar</button><span class="spacer"></span>
+        <button class="btn sm dan" onclick="apagarVoz('${v.id}')">Excluir</button></div>
+    </div>`).join('') : '<div class="empty">Nenhuma voz cadastrada ainda.</div>';
+}
+function desenharVozSelect() {
+  const sel = $('#voz'), atual = sel.value || localStorage.getItem('voz') || '';
+  const opts = [];
+  if (motorSel === 'chatterbox') opts.push('<option value="">Voz padrão do Chatterbox</option>');
+  else if (!VOZES.length) opts.push('<option value="">— cadastre uma voz em "Vozes" —</option>');
+  VOZES.forEach(v => opts.push(`<option value="${v.id}">${esc(v.nome)}</option>`));
+  sel.innerHTML = opts.join('');
+  if ([...sel.options].some(o => o.value === atual)) sel.value = atual;
+}
+$('#voz').onchange = e => localStorage.setItem('voz', e.target.value);
+function usarVoz(id) { localStorage.setItem('voz', id); irPara('gerar'); desenharVozSelect(); $('#voz').value = id; }
+async function salvarVoz() {
+  const f = $('#varq').files[0], nome = $('#vnome').value.trim();
+  if (!nome) return toast('Dê um nome para a voz.', 'err');
+  if (!f) return toast('Escolha o arquivo de áudio.', 'err');
+  const fd = new FormData();
+  fd.append('nome', nome); fd.append('transcricao', $('#vtrans').value); fd.append('observacoes', $('#vobs').value); fd.append('arquivo', f);
+  try {
+    const v = await api('/api/vozes', {method:'POST', body: fd});
+    toast(`Voz "${v.nome}" salva (${v.duracao}s).` + (v.duracao > 20 ? ' Dica: até 15 s costuma funcionar melhor.' : ''), 'ok');
+    ['#vnome', '#vtrans', '#vobs', '#varq'].forEach(s => $(s).value = '');
+    carregarVozes();
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function editarVoz(id) {
+  const v = VOZES.find(x => x.id === id);
+  const nome = prompt('Nome da voz:', v.nome); if (nome === null) return;
+  const tr = prompt('Transcrição exata da gravação:', v.transcricao || ''); if (tr === null) return;
+  await api(`/api/vozes/${id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nome, transcricao: tr})});
+  carregarVozes();
+}
+async function apagarVoz(id) {
+  const v = VOZES.find(x => x.id === id);
+  if (!confirm(`Excluir a voz "${v.nome}"? A gravação dela será apagada.`)) return;
+  await api(`/api/vozes/${id}`, {method:'DELETE'}); carregarVozes();
+}
+
+// ---------- gerar
+['velocidade', 'pausa', 'expressividade', 'cfg', 'temperatura'].forEach(id => {
+  const el = $('#' + id), out = $('#v-' + id);
+  const upd = () => out.textContent = id === 'velocidade' ? (+el.value).toFixed(2) + 'x' : id === 'pausa' ? (+el.value).toFixed(2) + ' s' : (+el.value).toFixed(2);
+  el.oninput = () => { upd(); localStorage.setItem('p-' + id, el.value); };
+  if (localStorage.getItem('p-' + id)) el.value = localStorage.getItem('p-' + id);
+  upd();
+});
+function estimar() {
+  const t = $('#texto').value, n = t.length, m = ST.motores?.[motorSel];
+  $('#contagem').textContent = `${n.toLocaleString('pt-BR')} caracteres`;
+  if (!n || !m) { $('#estimativa').textContent = ''; return; }
+  const partes = Math.max(1, Math.ceil(n / (m.max_chars * 0.8)));
+  $('#estimativa').textContent = `≈ ${fmtDur(n / 15 / (+$('#velocidade').value))} de áudio · ~${partes} parte${partes > 1 ? 's' : ''}`;
+}
+$('#texto').oninput = () => { estimar(); localStorage.setItem('texto', $('#texto').value); };
+$('#texto').value = localStorage.getItem('texto') || '';
+$('#arqtxt').onchange = async e => { const f = e.target.files[0]; if (f) { $('#texto').value = await f.text(); estimar(); } e.target.value = ''; };
+
+function params() {
+  const p = {velocidade: +$('#velocidade').value, pausa: +$('#pausa').value, semente: +$('#semente').value || 0};
+  if (motorSel === 'chatterbox') Object.assign(p, {expressividade: +$('#expressividade').value, cfg: +$('#cfg').value, temperatura: +$('#temperatura').value});
+  return p;
+}
+async function gerar() {
+  const texto = $('#texto').value.trim(), m = ST.motores[motorSel];
+  if (!texto) return toast('Escreva o texto.', 'err');
+  if (!m?.instalado) return toast(`${m?.nome || motorSel} não está instalado. Rode o instalar.bat.`, 'err');
+  if (m.precisa_voz && !$('#voz').value) return toast('O Qwen3-TTS precisa de uma voz cadastrada.', 'err');
+  try {
+    const j = await api('/api/gerar', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({texto, motor: motorSel, voz: $('#voz').value || null, params: params()})});
+    acompanhar(j.id);
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function acompanhar(id) {
+  jobAtual = id;
+  $('#btnGerar').disabled = true; $('#btnCancelar').style.display = ''; $('#progbox').style.display = '';
+  const t0 = Date.now();
+  while (jobAtual === id) {
+    let j; try { j = await api('/api/jobs/' + id); } catch (e) { break; }
+    const pct = j.total ? Math.round(((j.estado === 'finalizando' ? j.total : j.parte - 1) / j.total) * 100) : 3;
+    $('#prog').style.width = Math.max(pct, 3) + '%';
+    const seg = Math.round((Date.now() - t0) / 1000);
+    $('#progmsg').textContent = `${j.msg} · ${seg}s` + (j.estado === 'carregando' ? ' (a primeira vez demora mais: o modelo é carregado na placa)' : '');
+    if (['concluido', 'erro', 'cancelado'].includes(j.estado)) {
+      if (j.estado === 'concluido') { mostrarResultado(j.resultado); toast('Áudio pronto!', 'ok'); }
+      if (j.estado === 'erro') toast(j.erro, 'err');
+      break;
+    }
+    await new Promise(r => setTimeout(r, 700));
+  }
+  jobAtual = null;
+  $('#btnGerar').disabled = false; $('#btnCancelar').style.display = 'none'; $('#progbox').style.display = 'none';
+  status();
+}
+async function cancelar() { if (jobAtual) await api(`/api/jobs/${jobAtual}/cancelar`, {method:'POST'}); }
+function botoesSalvar(id) {
+  return `<button class="btn sm" onclick="salvar('${id}','wav')">Salvar WAV</button>
+    <button class="btn sm" onclick="salvar('${id}','mp3')">Salvar MP3</button>
+    <button class="btn sm" onclick="salvar('${id}','ura')" title="WAV 8 kHz mono para telefonia / URA">Salvar para URA</button>`;
+}
+function mostrarResultado(r) {
+  $('#resultado').style.display = 'block';
+  $('#player').src = `/api/audio/${r.id}?t=${Date.now()}`; $('#player').play().catch(() => {});
+  $('#resmeta').textContent = `${r.motor_nome} · ${r.voz_nome} · ${fmtDur(r.duracao)} · ${r.partes} parte(s)`;
+  $('#resbtns').innerHTML = botoesSalvar(r.id) + `<span class="spacer"></span><button class="btn sm" onclick="abrirPasta('saidas')">Abrir pasta</button>`;
+}
+async function salvar(id, formato) {
+  if (window.pywebview?.api) {
+    try {
+      const r = await window.pywebview.api.salvar(id, formato);
+      if (r?.ok) toast('Salvo em ' + r.caminho, 'ok');
+    } catch (e) { toast('Não consegui salvar: ' + e, 'err'); }
+  } else { location.href = `/api/exportar/${id}?formato=${formato}`; }
+}
+function abrirPasta(q) {
+  if (window.pywebview?.api) window.pywebview.api.abrir_pasta(q);
+  else toast('A pasta fica em: ' + (ST.pasta_dados || 'dados'));
+}
+
+// ---------- historico
+async function carregarHist() { HIST = await api('/api/historico'); desenharHist(); }
+$('#busca').oninput = () => desenharHist();
+function desenharHist() {
+  const q = $('#busca').value.trim().toLowerCase();
+  const itens = HIST.filter(h => !q || h.texto.toLowerCase().includes(q) || (h.voz_nome || '').toLowerCase().includes(q));
+  $('#listaHist').innerHTML = itens.length ? itens.map(h => `
+    <div class="hi">
+      <div class="row"><span class="pill">${esc(h.motor_nome)}</span><span class="pill">${esc(h.voz_nome)}</span>
+        <span class="pill">${fmtDur(h.duracao)}</span><span class="spacer"></span><span class="meta">${fmtData(h.data)}</span></div>
+      <div class="t">${esc(h.texto)}</div>
+      <audio controls preload="none" src="/api/audio/${h.id}"></audio>
+      <div class="row">${botoesSalvar(h.id)}<button class="btn sm" onclick="reusar('${h.id}')">Usar este texto</button>
+        <span class="spacer"></span><button class="btn sm dan" onclick="apagarHist('${h.id}')">Excluir</button></div>
+    </div>`).join('') : `<div class="empty">${HIST.length ? 'Nada encontrado.' : 'Nenhum áudio gerado ainda.'}</div>`;
+}
+function reusar(id) {
+  const h = HIST.find(x => x.id === id);
+  $('#texto').value = h.texto; escolherMotor(h.motor); irPara('gerar');
+  if (h.voz_id) $('#voz').value = h.voz_id;
+  estimar();
+}
+async function apagarHist(id) { if (!confirm('Excluir este áudio do histórico?')) return; await api('/api/historico/' + id, {method:'DELETE'}); carregarHist(); }
+
+// ---------- api
+async function carregarApi() {
+  cfg = await api('/api/config');
+  const base = `http://127.0.0.1:${cfg.porta}`;
+  $('#apiUrl').textContent = base;
+  $('#apiKey').textContent = cfg.chave_api;
+  $('#exCurl').textContent =
+`curl -X POST ${base}/api/v1/tts ^
+  -H "Content-Type: application/json" -H "X-Chave: ${cfg.chave_api}" ^
+  -d "{\\"texto\\": \\"Olá! Seu pedido foi confirmado.\\", \\"motor\\": \\"chatterbox\\", \\"formato\\": \\"mp3\\"}" ^
+  -o resposta.mp3`;
+  $('#exJs').textContent =
+`const r = await fetch("${base}/api/v1/tts", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", "X-Chave": "${cfg.chave_api}" },
+  body: JSON.stringify({ texto: "Olá! Seu pedido foi confirmado.", motor: "chatterbox", voz: "Ana - atendimento", formato: "mp3" })
+});
+const audio = await r.blob();            // arquivo MP3
+new Audio(URL.createObjectURL(audio)).play();`;
+}
+async function novaChave() {
+  if (!confirm('Gerar uma nova chave? Os programas que usam a chave atual vão parar de funcionar até você atualizar.')) return;
+  await api('/api/config/nova-chave', {method:'POST'}); carregarApi(); toast('Nova chave gerada.', 'ok');
+}
+function copiar(t) { navigator.clipboard.writeText(t).then(() => toast('Copiado!', 'ok')); }
+function abrirDocs() { window.open('/api/docs', '_blank'); }
+
+// ---------- inicio
+(async () => {
+  await status();
+  await carregarVozes();
+  desenharMotores();
+  setInterval(() => { if (!jobAtual) status(); }, 3000);
+  const st = ST.job_ativo; if (st) acompanhar(st.id);
+})();
+</script>
+</body>
+</html>

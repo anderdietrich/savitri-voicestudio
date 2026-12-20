@@ -8,3 +8,5 @@ dados/
 instalacao.log
 __pycache__/
 *.pyc
+# instalador gerado (vai para o GitHub Releases)
+instalador/saida/

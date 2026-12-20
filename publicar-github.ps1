@@ -1,4 +1,4 @@
-# Publica o Savitri VoiceStudio num repositorio PRIVADO do seu GitHub.
+﻿# Publica (ou atualiza) o Savitri VoiceStudio no seu GitHub.
 $ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
 $Repo = "savitri-voicestudio"
@@ -31,14 +31,14 @@ if ($LASTEXITCODE -ne 0) { Write-Host "(nada novo para salvar)" }
 
 & $gh repo view "$login/$Repo" 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    & $gh repo create $Repo --private --source . --remote origin --push --description "Savitri VoiceStudio - TTS em portugues do Brasil (Qwen3-TTS + Chatterbox pt-BR)"
+    & $gh repo create $Repo --public --source . --remote origin --push --description "Savitri VoiceStudio - TTS em portugues do Brasil (Qwen3-TTS + Chatterbox pt-BR)"
 } else {
     if (-not (git remote)) { git remote add origin "https://github.com/$login/$Repo.git" }
     git push -u origin main
 }
 if ($LASTEXITCODE -eq 0) {
     Write-Host ""
-    Write-Host "Publicado (privado): https://github.com/$login/$Repo" -ForegroundColor Green
+    Write-Host "Publicado: https://github.com/$login/$Repo" -ForegroundColor Green
 } else {
     Write-Host "Algo deu errado ao publicar. Veja a mensagem acima." -ForegroundColor Red
 }

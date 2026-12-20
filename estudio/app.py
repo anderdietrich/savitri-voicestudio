@@ -19,11 +19,99 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-import numpy as np
-import soundfile as sf
-import uvicorn
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+TITULO = "Savitri VoiceStudio"
+WIN = os.name == "nt"
+PORTA = int(os.environ.get("ESTUDIO_PORTA", "7870"))
+
+
+class _Abertura:
+    """Conversa com a tela de abertura (abertura.py), que roda num processo separado.
+
+    Ela aparece antes das bibliotecas pesadas carregarem, para o usuario ver que o programa abriu."""
+
+    def __init__(self):
+        self.p = None
+
+    def abrir(self):
+        try:
+            exe = sys.executable
+            if WIN and exe.lower().endswith("python.exe"):  # pythonw: sem janela de console
+                w = exe[:-10] + "pythonw.exe"
+                exe = w if os.path.exists(w) else exe
+            self.p = subprocess.Popen([exe, str(Path(__file__).resolve().parent / "abertura.py")],
+                                      stdin=subprocess.PIPE, creationflags=0x08000000 if WIN else 0)
+        except Exception:  # noqa: BLE001
+            self.p = None
+
+    def _enviar(self, linha):
+        if self.p:
+            try:
+                self.p.stdin.write((linha + "\n").encode("utf-8"))
+                self.p.stdin.flush()
+            except Exception:  # noqa: BLE001
+                self.p = None
+
+    def passo(self, pct, msg):
+        self._enviar(f"P {pct} {msg}")
+
+    def fim(self):
+        self._enviar("FIM")
+        self._soltar()
+
+    def erro(self, msg):
+        self._enviar("ERRO " + " ".join(str(msg).split()))
+        self._soltar()
+
+    def _soltar(self):
+        if self.p:
+            try:
+                self.p.stdin.close()
+            except Exception:  # noqa: BLE001
+                pass
+            self.p = None
+
+
+ABERTURA = _Abertura()
+_MUTEX = None
+
+
+def _ja_aberto():
+    """Se outra copia ja esta aberta, traz a janela dela para a frente e devolve True."""
+    global _MUTEX
+    if not WIN:
+        return False
+    import ctypes
+    k = ctypes.windll.kernel32
+    _MUTEX = k.CreateMutexW(None, False, f"Local\\SavitriVoiceStudio-{PORTA}")
+    if k.GetLastError() != 183:  # 183 = ERROR_ALREADY_EXISTS
+        return False
+    u = ctypes.windll.user32
+    h = u.FindWindowW(None, TITULO)
+    if h and u.IsWindowVisible(h):
+        if u.IsIconic(h):
+            u.ShowWindow(h, 9)
+        u.SetForegroundWindow(h)
+    return True
+
+
+if __name__ == "__main__":
+    if _ja_aberto():
+        sys.exit(0)
+    ABERTURA.abrir()
+    ABERTURA.passo(10, "Carregando bibliotecas de áudio...")
+
+import numpy as np  # noqa: E402
+import soundfile as sf  # noqa: E402
+
+if __name__ == "__main__":
+    ABERTURA.passo(24, "Carregando o servidor...")
+
+import uvicorn  # noqa: E402
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response  # noqa: E402
+
+if __name__ == "__main__":
+    ABERTURA.passo(45, "Preparando suas pastas...")
 
 AQUI = Path(__file__).resolve().parent
 BASE = AQUI.parent
@@ -42,9 +130,7 @@ if sys.stdout is None or sys.stderr is None:
     sys.stdout = sys.stdout or _saida
     sys.stderr = sys.stderr or _saida
 
-PORTA = int(os.environ.get("ESTUDIO_PORTA", "7870"))
 FAKE = os.environ.get("ESTUDIO_FAKE") == "1"
-WIN = os.name == "nt"
 
 
 def _py(venv: Path) -> Path:
@@ -672,34 +758,121 @@ def aviso(msg):
         print(msg)
 
 
-def main():
-    if not porta_livre(PORTA):
-        aviso("O Savitri VoiceStudio ja esta aberto.")
-        return
-    config()
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=PORTA, log_level="warning"))
-    threading.Thread(target=server.run, daemon=True).start()
-    for _ in range(100):
-        if not porta_livre(PORTA):
-            break
-        time.sleep(0.1)
-    url = f"http://127.0.0.1:{PORTA}/"
-    log("Estudio aberto em", url)
+def _ajustar_janela_windows(janela):
+    """Coloca o icone do app na janela e na barra de tarefas e deixa a barra de titulo escura."""
+    import ctypes
+    from ctypes import wintypes
+    u = ctypes.windll.user32
+    h = 0
     try:
+        h = int(janela.native.Handle.ToInt64())
+    except Exception:  # noqa: BLE001
+        pass
+    if not h:
+        alvo = os.getpid()
+        achadas = []
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def cada(hwnd, _):
+            pid = wintypes.DWORD()
+            u.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            buf = ctypes.create_unicode_buffer(256)
+            u.GetWindowTextW(hwnd, buf, 256)
+            if pid.value == alvo and buf.value == TITULO:
+                achadas.append(hwnd)
+            return True
+        u.EnumWindows(cada, 0)
+        h = achadas[0] if achadas else 0
+    if not h:
+        return
+    ico = str(AQUI / "icone.ico")
+    u.LoadImageW.restype = wintypes.HANDLE
+    u.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    for tipo, metrica in ((1, 11), (0, 49)):  # ICON_BIG / SM_CXICON, ICON_SMALL / SM_CXSMICON
+        lado = u.GetSystemMetrics(metrica)
+        hicon = u.LoadImageW(None, ico, 1, lado, lado, 0x10)  # IMAGE_ICON, LR_LOADFROMFILE
+        if hicon:
+            u.SendMessageW(h, 0x80, tipo, hicon)  # WM_SETICON
+    escuro = ctypes.c_int(1)
+    for atributo in (20, 19):  # DWMWA_USE_IMMERSIVE_DARK_MODE (novo e antigo)
+        if ctypes.windll.dwmapi.DwmSetWindowAttribute(h, atributo, ctypes.byref(escuro), 4) == 0:
+            break
+    cor = ctypes.c_int(0x001A1518)  # Windows 11: cor da barra de titulo (#18151a)
+    ctypes.windll.dwmapi.DwmSetWindowAttribute(h, 35, ctypes.byref(cor), 4)
+
+
+def main():
+    try:
+        if WIN:
+            try:  # agrupa na barra de tarefas como app proprio (e nao como "Python")
+                import ctypes
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Savitri.VoiceStudio")
+            except Exception:  # noqa: BLE001
+                pass
+        if not porta_livre(PORTA):
+            ABERTURA.erro(f"A porta {PORTA} já está sendo usada por outro programa.")
+            return
+        ABERTURA.passo(55, "Lendo suas vozes e configurações...")
+        config()
+        n = len(listar_vozes())
+        ABERTURA.passo(62, f"{n} voz{'es' if n != 1 else ''} encontrada{'s' if n != 1 else ''}")
+        time.sleep(0.15)
+        ABERTURA.passo(68, "Verificando os motores de voz...")
+        prontos = [c["nome"] for m, c in MOTORES.items() if GER.instalado(m)]
+        ABERTURA.passo(72, "Motores: " + (", ".join(prontos) if prontos else "nenhum instalado"))
+        server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=PORTA, log_level="warning"))
+        threading.Thread(target=server.run, daemon=True).start()
+        ABERTURA.passo(78, "Iniciando o servidor local...")
+        for _ in range(150):
+            if not porta_livre(PORTA):
+                break
+            time.sleep(0.1)
+        else:
+            raise RuntimeError("O servidor local não iniciou.")
+        url = f"http://127.0.0.1:{PORTA}/"
+        log("Estudio aberto em", url)
         if "--navegador" in sys.argv:
             raise ImportError
+        ABERTURA.passo(86, "Abrindo a janela...")
         import webview
-        webview.create_window("Savitri VoiceStudio", url, width=1240, height=860, min_size=(980, 680),
-                              js_api=JsApi())
-        webview.start()
+        larg, alt, x, y = 1280, 860, None, None
+        try:  # cabe na tela e fica centralizada
+            tela = webview.screens[0]
+            larg, alt = min(larg, tela.width - 60), min(alt, tela.height - 90)
+            x, y = tela.x + (tela.width - larg) // 2, tela.y + max(0, (tela.height - 48 - alt) // 2)
+        except Exception:  # noqa: BLE001
+            pass
+        janela = webview.create_window(TITULO, url, width=larg, height=alt, x=x, y=y, min_size=(1000, 640),
+                                       js_api=JsApi(), hidden=True, background_color="#1c191e")
+        carregou = threading.Event()
+        janela.events.loaded += lambda *a: carregou.set()
+
+        def mostrar():
+            ABERTURA.passo(94, "Carregando a interface...")
+            carregou.wait(40)
+            if WIN:
+                try:
+                    _ajustar_janela_windows(janela)
+                except Exception:  # noqa: BLE001
+                    log("Aviso: nao consegui ajustar o icone da janela:", traceback.format_exc())
+            janela.show()
+            ABERTURA.passo(99, "Pronto!")
+            time.sleep(0.7)  # a abertura cobre a janela enquanto ela pinta pela primeira vez
+            ABERTURA.fim()
+
+        webview.start(mostrar)
     except ImportError:
         import webbrowser
-        webbrowser.open(url)
+        webbrowser.open(f"http://127.0.0.1:{PORTA}/")
+        ABERTURA.fim()
         try:
             while True:
                 time.sleep(1)
         except KeyboardInterrupt:
             pass
+    except Exception as e:  # noqa: BLE001
+        log("Erro ao abrir:", traceback.format_exc())
+        ABERTURA.erro(str(e) or e.__class__.__name__)
     finally:
         GER.parar_todos()
         os._exit(0)

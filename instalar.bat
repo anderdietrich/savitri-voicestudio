@@ -1,4 +1,3 @@
-@echo off
-title Instalador Savitri VoiceStudio
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0instalar.ps1"
-pause
+@echo off
+rem Abre o instalador grafico (baixa os motores de voz e cria os atalhos).
+start "" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0instalador\configurar.ps1"

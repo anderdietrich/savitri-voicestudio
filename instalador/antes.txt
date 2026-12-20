@@ -1,0 +1,22 @@
+﻿Antes de instalar
+
+O Savitri VoiceStudio transforma texto em fala em português do Brasil. Tudo roda no seu computador.
+
+O QUE ESTE INSTALADOR FAZ
+1. Copia o programa para a pasta que você escolher.
+2. Abre a janela "Instalador do Savitri VoiceStudio", que baixa:
+   - o Python (pelo uv, um gerenciador gratuito);
+   - o motor Chatterbox pt-BR (Resemble AI, licença MIT);
+   - o motor Qwen3-TTS 0.6B (Alibaba Qwen, licença Apache-2.0).
+3. Cria os atalhos na área de trabalho e no menu Iniciar.
+
+REQUISITOS
+- Windows 10 ou 11, 64 bits.
+- Cerca de 15 GB livres no disco.
+- Internet: o download tem cerca de 10 GB e leva de 30 a 60 minutos.
+- Recomendado: placa de vídeo NVIDIA. Sem ela, o programa usa o processador e fica mais lento.
+
+USO RESPONSÁVEL
+Clone apenas vozes de pessoas que autorizaram o uso, inclusive comercial, de preferência por escrito.
+A licença dos modelos não cobre os direitos sobre a voz de outras pessoas.
+Todo áudio do Chatterbox sai com uma marca d'água inaudível (Perth).

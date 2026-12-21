@@ -239,6 +239,21 @@ details.av2[open] summary::after{transform:rotate(-135deg)}
 .drop.ruim{border-color:var(--err);background:#2d1c20}
 .drop.ruim span{color:var(--err)}
 .drop.bom{border-color:var(--ok)}
+.guia{margin-bottom:12px;overflow:hidden}
+.guia summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.guia summary::-webkit-details-marker{display:none}
+.guia summary:hover{background:#2d2832}
+.guia summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+.guia[open] summary::after{transform:rotate(-135deg)}
+.guia .gt b{display:block;font-weight:600}.guia .gt small{color:var(--mut);font-size:12px}
+.gcorpo{padding:4px 18px 18px;border-top:1px solid var(--line)}
+.gcorpo h6{font-size:13px;font-weight:600;margin:14px 0 8px;display:flex;align-items:center;gap:10px}
+.gcorpo h6 .btn{margin-left:auto}
+.gcorpo ol{margin:0;padding-left:20px;color:#d6d0da;font-size:13px}
+.gcorpo li{margin:3px 0}
+.roteiro{background:#1c191e;border:1px solid var(--line2);border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.75;color:#eee9f1;user-select:text}
+.roteiro p{margin:0 0 10px}.roteiro p:last-child{margin:0}
+.gnota{color:var(--mut2);font-size:12px;margin:8px 0 0}
 .lrow{display:flex;align-items:flex-end;gap:10px}
 .lrow label{flex:1}
 .lrow .btn{margin-bottom:5px}
@@ -403,6 +418,28 @@ details.av2[open] summary::after{transform:rotate(-135deg)}
         <div class="clone">
           <div>
             <div class="h3" style="margin-top:6px">Nova voz</div>
+            <details class="box guia" id="guia">
+              <summary><span class="tile t-ouro" style="width:30px;height:30px"><svg class="i s"><use href="#i-clone"/></svg></span>
+                <span class="gt"><b>Como gravar a sua voz</b><small>Dicas e um roteiro de cerca de 65 segundos para ler</small></span></summary>
+              <div class="gcorpo">
+                <h6>Dicas</h6>
+                <ol>
+                  <li>Grave num lugar silencioso, sem eco, sem música e sem ventilador ligado.</li>
+                  <li>Fique a cerca de um palmo do microfone e mantenha sempre a mesma distância.</li>
+                  <li>Fale no tom que você quer ouvir nos áudios gerados: o clone copia o estilo. Se ler animado, ele fala animado.</li>
+                  <li>Não sussurre nem grite. Faça pausas curtas nas vírgulas e nos pontos.</li>
+                  <li>Os primeiros 10 segundos são os mais importantes: o Chatterbox usa só eles. Comece com fala natural.</li>
+                  <li>Corte o silêncio do começo e do fim. Grave em WAV, se puder. O limite é 75 segundos.</li>
+                  <li>Depois de escolher a gravação, confira a transcrição automática: ela deve ter exatamente o que você falou.</li>
+                </ol>
+                <h6>Roteiro para ler<button class="btn sm" onclick="copiarRoteiro(this)"><svg class="i s"><use href="#i-copia"/></svg>Copiar roteiro</button></h6>
+                <div class="roteiro" id="roteiro"><p>Olá! Eu sou _______, e esta é a minha voz de referência. Vou ler este texto com calma, do jeito que eu falo no dia a dia.</p>
+<p>O jogador chutou a bola na trave, e a torcida gritou de emoção. Na cozinha, a vovó preparava pão de queijo, feijão e uma sopa quentinha. Minha mãe põe sal na comida, enquanto o cachorro late lá fora. O carro vermelho passou rápido pela rua molhada, perto da ponte velha. A filha do ferreiro ganhou um ninho de passarinho e um chapéu de palha.</p>
+<p>Você sabia que o ônibus das sete e quinze só chega às oito e meia? Que dia lindo! Mas, se chover, a gente fica em casa, toma um café e assiste a um filme.</p>
+<p>Obrigado por ouvir. Até a próxima!</p></div>
+                <p class="gnota">Troque _______ pelo seu nome. O roteiro cobre os sons do português (ão, ãe, lh, nh, rr, ch, j) e mistura afirmação, pergunta e exclamação.</p>
+              </div>
+            </details>
             <div class="box fcard">
               <div class="drop" id="drop"><svg class="i" style="width:26px;height:26px"><use href="#i-clone"/></svg>
                 <b id="dropNome">Arraste a gravação aqui ou clique para escolher</b><span id="dropDica">WAV, MP3, M4A, OGG, FLAC… · até 75 segundos de fala nítida</span></div>
@@ -674,6 +711,15 @@ function arquivoVoz(info) {
     if (!$('#vnome').value) $('#vnome').value = info.nome.replace(/\.[^.]+$/, '');
     if (!$('#vtrans').value.trim() && ST.transcricao?.instalado) transcreverNova();  // escreve o texto sozinho
   } else { d.classList.add('ruim'); $('#dropDica').textContent = info.erro; toast(info.erro, 'err'); }
+}
+async function copiarRoteiro(b) {
+  const txt = [...$$('#roteiro p')].map(p => p.textContent.trim()).join('\n\n');
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) {  // plano B: copia pela seleção
+    const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); t.remove();
+  }
+  toast('Roteiro copiado. Troque _______ pelo seu nome.', 'ok');
 }
 // ---------- transcrição automática (Whisper)
 const AVISO_TRANSC = 'Na primeira vez o modelo de transcrição é carregado na placa (até 1 minuto).';

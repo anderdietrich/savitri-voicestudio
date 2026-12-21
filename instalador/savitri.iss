@@ -3,7 +3,7 @@
 ; O Setup copia o programa; depois o configurar.ps1 baixa os motores mostrando o progresso numa janela.
 
 #define Nome "Savitri VoiceStudio"
-#define Versao "1.0.1"
+#define Versao "1.1.0"
 #define Autor "Anderson Dietrich"
 #define Site "https://github.com/anderdietrich/savitri-voicestudio"
 

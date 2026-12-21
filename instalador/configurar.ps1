@@ -267,7 +267,7 @@ $ETAPAS = @(
     @{ F = 2; N = "Baixando o modelo Chatterbox pt-BR (~3 GB)"; P = 16; D = "models--ResembleAI--Chatterbox-Multilingual-pt-br"; GB = 3.0
        A = { Cmd $CPY @("-c", "from huggingface_hub import hf_hub_download as h;[print(h('ResembleAI/chatterbox',f)) for f in ('ve.pt','grapheme_mtl_merged_expanded_v1.json','conds.pt')];[print(h('ResembleAI/Chatterbox-Multilingual-pt-br',f)) for f in ('t3_pt_br.safetensors','s3gen_v3.pt')]") } },
     @{ F = 3; N = "Criando o ambiente do estúdio"; P = 1; A = { Cmd $UV @("venv", "--python", "3.12", "--allow-existing", (Join-Path $E ".venv")) } },
-    @{ F = 3; N = "Instalando a interface"; P = 3; A = { Cmd $UV @("pip", "install", "--python", $EPY, "fastapi", "uvicorn", "python-multipart", "pywebview", "imageio-ffmpeg", "soundfile", "numpy") } },
+    @{ F = 3; N = "Instalando a interface"; P = 3; A = { Cmd $UV @("pip", "install", "--python", $EPY, "pywebview", "imageio-ffmpeg", "soundfile", "numpy") } },
     @{ F = 3; N = "Criando os atalhos"; P = 0.3; A = { Criar-Atalhos; $null } }
 )
 if ($Tela -eq "simular") {

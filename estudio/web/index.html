@@ -160,7 +160,6 @@ main{flex:1;min-height:0;position:relative}
 .cprog{position:absolute;left:20px;right:20px;top:-1px;height:2px;border-radius:2px;overflow:hidden;display:none}
 .cprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#e7dcf7);transition:width .4s}
 .cmsg{color:var(--mut);font-size:12.5px;margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.gerando .cbtn{display:none}.gerando .sep{display:none}
 .spin{width:15px;height:15px;border:2px solid #fff3;border-top-color:var(--acc);border-radius:50%;animation:gira .8s linear infinite;flex:none}
 @keyframes gira{to{transform:rotate(360deg)}}
 
@@ -218,10 +217,29 @@ details.av2[open] summary::after{transform:rotate(-135deg)}
 .hitem .t{margin:8px 0 10px;color:#e3dde6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tag{display:inline-flex;align-items:center;font-size:11.5px;padding:2px 9px;border-radius:20px;background:#2d2831;border:1px solid var(--line2);color:var(--mut)}
 
-/* ---------- api */
-code,pre{font-family:"Cascadia Code",Consolas,monospace;background:#18151a;border:1px solid var(--line);border-radius:10px}
-code{padding:2px 7px;font-size:12.5px}
-pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
+/* ---------- fila */
+.rbtn .badge{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:var(--acctxt);font-size:10px;font-weight:700;line-height:16px;text-align:center;display:none}
+.rbtn .badge.on{display:block}
+.fitem{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:8px}
+.fitem .fx{flex:1;min-width:0}
+.fitem .fx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fitem .fx small{color:var(--mut);font-size:12px}
+.fitem .fx .ferr{color:var(--err);font-size:12px;margin-top:2px}
+.fbar{height:3px;border-radius:3px;background:#3d3741;margin-top:8px;overflow:hidden}
+.fbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#e7dcf7);transition:width .4s}
+.fnum{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2f2a33;font-size:12px;font-weight:600;color:var(--mut);flex:none}
+.fitem.ativo{border-color:#6d5d86}
+.fitem.concluido .fnum{background:#173a36;color:var(--ok)}
+.fitem.erro .fnum{background:#3a2228;color:var(--err)}
+.fitem.cancelado{opacity:.55}
+.fitem .ibtn:disabled{opacity:.3;cursor:default;background:none}
+.tgl{display:inline-flex;align-items:center;gap:7px;color:var(--mut);font-size:12.5px;cursor:pointer;user-select:none}
+.tgl input{accent-color:var(--acc);width:15px;height:15px;margin:0}
+.dicafila{color:var(--mut2);font-size:12.5px;margin:-6px 0 14px}
+.drop.ruim{border-color:var(--err);background:#2d1c20}
+.drop.ruim span{color:var(--err)}
+.drop.bom{border-color:var(--ok)}
+.txthead .nome{height:28px;width:240px;font-size:12.5px;margin-right:6px;border-radius:8px}
 
 .toast{position:fixed;left:50%;top:60px;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:#2f2a33;border:1px solid var(--line2);border-radius:12px;padding:10px 16px;max-width:560px;z-index:60;transition:.2s;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0008}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -238,7 +256,8 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
     <symbol id="i-clone" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M4.5 11a7.5 7.5 0 0 0 15 0M12 18.5V22"/></symbol>
     <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
     <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
-    <symbol id="i-api" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></symbol>
+    <symbol id="i-fila" viewBox="0 0 24 24"><path d="M3 6h13M3 12h9M3 18h7"/><path d="M15 14v7l6-3.5z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
     <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
     <symbol id="i-lib" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 4l5 16"/></symbol>
     <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
@@ -283,6 +302,7 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
     <button class="rbtn" data-pg="inicio" data-tip="Início"><svg class="i"><use href="#i-home"/></svg></button>
     <button class="rbtn" data-pg="gerar" data-tip="Gerar fala"><svg class="i"><use href="#i-voz"/></svg></button>
     <button class="rbtn" data-pg="vozes" data-tip="Clonagem de voz"><svg class="i"><use href="#i-clone"/></svg></button>
+    <button class="rbtn" data-pg="fila" data-tip="Fila de textos"><svg class="i"><use href="#i-fila"/></svg><span class="badge" id="filaBadge"></span></button>
     <button class="rbtn" data-pg="hist" data-tip="Histórico"><svg class="i"><use href="#i-hist"/></svg></button>
     <div class="rsep"></div>
     <button class="rbtn" onclick="abrirPasta('saidas')" data-tip="Abrir pasta dos áudios"><svg class="i"><use href="#i-pasta"/></svg></button>
@@ -318,7 +338,7 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
           <div><div class="h3" style="margin-top:6px">Continuar a trabalhar</div><div class="box cont-card" id="continuar"></div></div>
           <div><div class="h3" style="margin-top:6px">Começar a criar</div>
             <div class="box criar">
-              <button class="citem" onclick="ir('vozes')"><span class="tile t-azul"><svg class="i"><use href="#i-clone"/></svg></span><div><b>Clonagem de voz</b><span>Use de 5 a 15 segundos de fala nítida.</span></div></button>
+              <button class="citem" onclick="ir('vozes')"><span class="tile t-azul"><svg class="i"><use href="#i-clone"/></svg></span><div><b>Clonagem de voz</b><span>Use até 75 segundos de fala nítida.</span></div></button>
               <button class="citem" onclick="novoTexto()"><span class="tile t-roxo"><svg class="i"><use href="#i-voz"/></svg></span><div><b>Gerar fala</b><span>Texto em áudio, em português do Brasil.</span></div></button>
               <button class="citem" onclick="ir('hist')"><span class="tile t-verde"><svg class="i"><use href="#i-hist"/></svg></span><div><b>Histórico</b><span>Ouça, baixe e reaproveite seus áudios.</span></div></button>
             </div></div>
@@ -328,7 +348,7 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
           <button class="aitem" onclick="novoTexto()"><span class="tile t-verm"><svg class="i"><use href="#i-livro"/></svg></span><div><b>Textos longos</b><span>Audiolivros e narrações divididos em partes.</span></div></button>
           <button class="aitem" onclick="ura()"><span class="tile t-ouro"><svg class="i"><use href="#i-tel"/></svg></span><div><b>Telefonia / URA</b><span>Exporte em WAV 8 kHz mono.</span></div></button>
           <button class="aitem" onclick="ir('vozes')"><span class="tile t-rosa"><svg class="i"><use href="#i-user"/></svg></span><div><b>Biblioteca de vozes</b><span>Suas vozes clonadas, nos dois motores.</span></div></button>
-          <button class="aitem" onclick="ir('hist')"><span class="tile t-azul"><svg class="i"><use href="#i-hist"/></svg></span><div><b>Histórico</b><span>Ouça, baixe e reaproveite áudios.</span></div></button>
+          <button class="aitem" onclick="ir('fila')"><span class="tile t-azul"><svg class="i"><use href="#i-fila"/></svg></span><div><b>Fila de textos</b><span>Vários textos, um áudio atrás do outro.</span></div></button>
           <button class="aitem" onclick="abrirPasta('saidas')"><span class="tile t-roxo"><svg class="i"><use href="#i-pasta"/></svg></span><div><b>Pasta dos áudios</b><span>Todos os arquivos gerados.</span></div></button>
           <button class="aitem" onclick="abrirMotores()"><span class="tile t-verde"><svg class="i"><use href="#i-chip"/></svg></span><div><b>Motores</b><span>Chatterbox pt-BR e Qwen3-TTS.</span></div></button>
         </div>
@@ -347,6 +367,7 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
         </div>
         <div class="txthead">
           <span class="tit"><svg class="i s"><use href="#i-texto"/></svg>Texto</span>
+          <input class="inp nome" id="nomeAudio" placeholder="Nome do áudio (opcional)" maxlength="80">
           <button class="tbtn" onclick="importarTxt()"><svg class="i s"><use href="#i-import"/></svg>Importar texto</button>
           <button class="tbtn" onclick="colar()"><svg class="i s"><use href="#i-colar"/></svg>Colar</button>
           <button class="tbtn" onclick="limpar()"><svg class="i s"><use href="#i-x"/></svg>Limpar</button>
@@ -370,7 +391,7 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
           <button class="cbtn" id="cEmocao"><svg class="i s"><use href="#i-emocao"/></svg>Emoção</button>
           <span class="cmsg" id="cmsg"></span>
           <button class="btn br sint" id="btnGerar" onclick="gerar()"><svg class="i s"><use href="#i-playo"/></svg>Sintetizar áudio<span class="kbd"><i>Ctrl</i><i>↵</i></span></button>
-          <button class="btn sint" id="btnCancelar" onclick="cancelar()" style="display:none"><span class="spin"></span>Cancelar</button>
+          <button class="btn sint" id="btnCancelar" onclick="cancelarAtual()" style="display:none;margin-left:6px" title="Cancelar o áudio que está sendo gerado agora"><span class="spin"></span>Cancelar</button>
         </div>
       </div></section>
 
@@ -381,11 +402,10 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
             <div class="h3" style="margin-top:6px">Nova voz</div>
             <div class="box fcard">
               <div class="drop" id="drop"><svg class="i" style="width:26px;height:26px"><use href="#i-clone"/></svg>
-                <b id="dropNome">Arraste a gravação aqui ou clique para escolher</b><span>WAV, MP3, M4A, OGG, FLAC… · 5 a 15 segundos de fala nítida</span></div>
-              <input type="file" id="varq" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.opus,.webm" hidden>
+                <b id="dropNome">Arraste a gravação aqui ou clique para escolher</b><span id="dropDica">WAV, MP3, M4A, OGG, FLAC… · até 75 segundos de fala nítida</span></div>
               <label>Nome</label><input class="inp" id="vnome" placeholder="Ex.: Ana — atendimento">
-              <label>Transcrição exata do que é falado na gravação</label>
-              <textarea class="inp" id="vtrans" rows="3" placeholder="Melhora muito o resultado no Qwen3-TTS."></textarea>
+              <label>Transcrição exata de tudo o que é falado na gravação</label>
+              <textarea class="inp" id="vtrans" rows="4" placeholder="Muito importante no Qwen3-TTS: sem a transcrição ele copia só o timbre e a voz fica menos parecida."></textarea>
               <label>Observações (opcional)</label><input class="inp" id="vobs" placeholder="Ex.: autorização assinada em 10/12/2026">
               <div class="aviso"><svg class="i s"><use href="#i-alerta"/></svg><div>Use fala clara, sem música nem eco. Só clone vozes de quem <b>autorizou o uso</b>, inclusive comercial.</div></div>
               <div class="row" style="margin-top:16px"><button class="btn acc" onclick="salvarVoz()"><svg class="i s"><use href="#i-check"/></svg>Salvar voz</button>
@@ -394,6 +414,20 @@ pre{padding:14px;overflow:auto;font-size:12px;margin:0;color:#d9d3dd}
           </div>
           <div><div class="h3" style="margin-top:6px">Perfis salvos</div><div id="listaVozes"></div></div>
         </div>
+      </div></section>
+
+      <!-- FILA -->
+      <section class="pg" id="pg-fila"><div class="cont">
+        <div class="row" style="margin:6px 0 16px">
+          <button class="btn acc" onclick="ir('gerar')"><svg class="i s"><use href="#i-mais"/></svg>Novo texto</button>
+          <button class="btn sm" onclick="importarVarios()"><svg class="i s"><use href="#i-import"/></svg>Adicionar arquivos .txt</button>
+          <span class="esp"></span>
+          <label class="tgl" title="Toca um som curto quando cada áudio fica pronto e outro quando a fila acaba"><input type="checkbox" id="alerta" onchange="mudarAlerta()">Tocar alerta ao terminar</label>
+          <button class="btn sm" onclick="limparFila()">Limpar concluídos</button>
+          <button class="btn sm dan" onclick="cancelarTudo()">Cancelar tudo</button>
+        </div>
+        <p class="dicafila">Cada texto vira um arquivo de áudio. Quando um termina, o próximo começa sozinho. Cada item usa o motor, a voz e os ajustes escolhidos na hora em que foi adicionado. Os arquivos ficam na pasta dos áudios.</p>
+        <div id="listaFila"></div>
       </div></section>
 
       <!-- HISTORICO -->
@@ -454,17 +488,24 @@ const fmtData = d => new Date(d).toLocaleString('pt-BR', {dateStyle:'short', tim
 const quando = d => { const m = (Date.now() - new Date(d)) / 60000; if (m < 1) return 'agora'; if (m < 60) return `há ${Math.round(m)} min`;
   if (m < 1440) return `há ${Math.round(m/60)} h`; return `há ${Math.round(m/1440)} dia${m >= 2880 ? 's' : ''}`; };
 const NOMES_EST = {parado:'desligado', iniciando:'iniciando…', carregando:'carregando…', pronto:'pronto', erro:'erro'};
-const TITULOS = {inicio:'Início', gerar:'Gerar fala', vozes:'Clonagem de voz', hist:'Histórico'};
+const TITULOS = {inicio:'Início', gerar:'Gerar fala', vozes:'Clonagem de voz', fila:'Fila de textos', hist:'Histórico'};
+const ATIVOS = ['carregando', 'gerando', 'finalizando'];
 
-let ST = {motores:{}}, VOZES = [], HIST = [], jobAtual = null, takeAtual = null, filtroRec = 'todos';
+let ST = {motores:{}, fila:[]}, DIRS = {}, VOZES = [], HIST = [], FILA = [], takeAtual = null, filtroRec = 'todos';
 let motorSel = localStorage.getItem('motor') || 'chatterbox';
 let vozSel = localStorage.getItem('voz') || '';
 
-async function api(url, opt = {}) {
-  const r = await fetch(url, opt);
-  if (!r.ok) { let m = r.statusText; try { const j = await r.json(); m = j.detail || j.erro || m; } catch (e) {} throw new Error(m); }
-  return r.headers.get('content-type')?.includes('json') ? r.json() : r;
+// Sem servidor: a tela chama as funções do Python direto, pela ponte do pywebview.
+const ponte = new Promise(r => window.pywebview?.api ? r() : addEventListener('pywebviewready', () => r(), {once:true}));
+async function api(nome, ...args) {
+  await ponte;
+  try { return await window.pywebview.api[nome](...args); }
+  catch (e) { throw new Error(e?.message || String(e)); }
 }
+const urlAudio = h => `${DIRS.saidas}/${encodeURIComponent(h.arquivo)}`;
+const urlVoz = id => `${DIRS.vozes}/${id}/ref.wav`;
+const itemAtivo = () => FILA.find(j => ATIVOS.includes(j.estado));
+const pendentes = () => FILA.filter(j => j.estado === 'na fila');
 function toast(msg, tipo = '') {
   const t = $('#toast'); $('#toastTxt').textContent = msg; t.className = 'toast on ' + tipo;
   clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast ' + tipo, tipo === 'err' ? 9000 : 3800);
@@ -477,6 +518,7 @@ function ir(pg) {
   $('#titulo').textContent = TITULOS[pg]; localStorage.setItem('pg', pg); fecharPops();
   if (pg === 'hist') carregarHist();
   if (pg === 'inicio') desenharInicio();
+  if (pg === 'fila') desenharFila();
   if (pg === 'gerar') setTimeout(() => $('#texto').focus(), 30);
 }
 $$('.rbtn[data-pg]').forEach(b => b.onclick = () => ir(b.dataset.pg));
@@ -505,7 +547,7 @@ function fecharPops() { $$('.pop.on').forEach(p => { p.classList.remove('on'); p
 document.addEventListener('mousedown', e => { if (!e.target.closest('.pop') && !e.target.closest('#vozSel,#cMotor,#tMotor,#cAjustes,#cEmocao,#btnMotores')) fecharPops(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') fecharPops();
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!jobAtual) { if (!$('#pg-gerar').classList.contains('on')) ir('gerar'); gerar(); } }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!$('#pg-gerar').classList.contains('on')) ir('gerar'); gerar(); }
 });
 $('#vozSel').onclick = e => { desenharMenuVoz(); abrirPop('#popVoz', e.currentTarget, 'baixoesq'); };
 $('#cMotor').onclick = e => { desenharMenuMotor(); abrirPop('#popMotor', e.currentTarget); };
@@ -517,12 +559,16 @@ function abrirMotores(anc) { desenharPopMotores(); abrirPop('#popMotores', anc |
 
 // ---------- motores
 async function status() {
-  try { ST = await api('/api/status'); } catch (e) { return; }
+  try { ST = await api('estado'); } catch (e) { return; }
   const ests = Object.values(ST.motores).map(m => m.estado);
   $('#pontoMotor').className = 'ponto ' + (ests.includes('erro') ? 'erro' : ests.find(s => s === 'carregando' || s === 'iniciando') || (ests.includes('pronto') ? 'pronto' : ''));
   if ($('#popMotores').classList.contains('on')) desenharPopMotores();
+  $('#alerta').checked = ST.alerta !== false;
   desenharMotor();
+  atualizarFila(ST.fila || []);
 }
+// a cada volta: mais rápido enquanto algo está sendo gerado
+async function ciclo() { await status(); setTimeout(ciclo, itemAtivo() || pendentes().length ? 800 : 3000); }
 function desenharPopMotores() {
   $('#popMotores').innerHTML = '<h5>Motores de voz</h5><p class="dica">Só um motor fica carregado por vez, para caber na placa de vídeo.</p>' +
     Object.entries(ST.motores).map(([k, m]) => `
@@ -534,7 +580,7 @@ function desenharPopMotores() {
       ${m.estado === 'pronto' ? `<button class="btn sm" onclick="descarregar('${k}')">Liberar</button>` : ''}</div>`).join('') +
     `<hr><button class="btn sm" onclick="abrirPasta('logs')">${ic('pasta')}Abrir logs</button>`;
 }
-async function descarregar(m) { await api(`/api/motores/${m}/descarregar`, {method:'POST'}); status(); }
+async function descarregar(m) { await api('descarregar', m); status(); }
 function desenharMenuMotor() {
   const info = {chatterbox:'Feito para o Brasil. Tem voz padrão e clona vozes.', qwen3:'Clona a voz escolhida. Precisa de uma voz salva.'};
   $('#popMotor').innerHTML = '<div class="mhead">Motor de voz</div>' + Object.entries(ST.motores).map(([k, m]) => `
@@ -555,14 +601,14 @@ function desenharMotor() {
 
 // ---------- vozes
 async function carregarVozes() {
-  VOZES = await api('/api/vozes');
+  VOZES = await api('vozes');
   if (vozSel && !VOZES.some(v => v.id === vozSel)) vozSel = '';
   desenharVoz(); desenharSide();
   $('#listaVozes').innerHTML = VOZES.length ? VOZES.map(v => `
     <div class="box vcard">
       <div class="row" style="flex-wrap:nowrap"><span class="av g">${esc(ini(v.nome))}</span><div style="flex:1;min-width:0"><b>${esc(v.nome)}</b><div class="mut2" style="font-size:12px">Voz clonada · ${v.duracao}s</div></div>
-        <button class="play" style="width:32px;height:32px" onclick="tocar('/api/vozes/${v.id}/audio', this)">${ic('play', 'i s')}</button></div>
-      <p>${v.transcricao ? esc(v.transcricao) : '<i>sem transcrição</i>'}${v.observacoes ? '<br>📝 ' + esc(v.observacoes) : ''}</p>
+        <button class="play" style="width:32px;height:32px" onclick="tocar(urlVoz('${v.id}'), this)">${ic('play', 'i s')}</button></div>
+      <p>${v.transcricao ? esc(v.transcricao) : '<i style="color:var(--warn)">Sem transcrição: no Qwen3-TTS a voz fica menos parecida. Clique em Editar para escrever o que é falado na gravação.</i>'}${v.observacoes ? '<br>📝 ' + esc(v.observacoes) : ''}</p>
       <div class="row"><button class="btn sm acc" onclick="usarVoz('${v.id}')">Usar voz</button><button class="btn sm" onclick="editarVoz('${v.id}')">${ic('lapis')}Editar</button>
         <span class="esp"></span><button class="btn sm dan" onclick="apagarVoz('${v.id}')">${ic('lixo')}Excluir</button></div>
     </div>`).join('') : '<div class="box vazio">Nenhuma voz salva ainda. Envie uma gravação ao lado.</div>';
@@ -583,7 +629,7 @@ function desenharMenuVoz() {
   $('#popVoz').innerHTML = itens.join('');
 }
 function usarVoz(id) { vozSel = id; localStorage.setItem('voz', id); fecharPops(); desenharVoz(); desenharSide(); if (!$('#pg-gerar').classList.contains('on')) ir('gerar'); }
-function tocarAmostra() { const v = vozAtual(); if (v) tocar(`/api/vozes/${v.id}/audio`, $('#amostra')); }
+function tocarAmostra() { const v = vozAtual(); if (v) tocar(urlVoz(v.id), $('#amostra')); }
 
 function desenharSide() {
   const rec = $('.stabs button.on').dataset.st === 'recentes';
@@ -601,42 +647,51 @@ function desenharSide() {
       <span class="esp"></span><button class="ibtn" style="width:26px;height:26px" title="Abrir pasta" onclick="abrirPasta('saidas')">${ic('pasta')}</button></div>` +
       (lst.length ? lst.map(h => `<div class="ritem" title="${esc(h.voz_nome)} · ${esc(h.motor_nome)} · ${fmtDur(h.duracao)}">
         ${ic('hist', 'i s hist')}<span style="cursor:pointer" onclick="abrirTake('${h.id}')">${esc(h.texto)}</span>
-        <button class="ibtn" onclick="tocar('/api/audio/${h.id}', this)">${ic('playo')}</button></div>`).join('')
+        <button class="ibtn" onclick="tocarHist('${h.id}', this)">${ic('playo')}</button></div>`).join('')
         : '<div class="vazio">Nenhum áudio gerado ainda.</div>');
   }
 }
 
-function escolherArquivo(f) { if (!f) return; $('#varq')._f = f; $('#dropNome').textContent = f.name; if (!$('#vnome').value) $('#vnome').value = f.name.replace(/\.[^.]+$/, ''); }
-$('#drop').onclick = () => $('#varq').click();
-$('#varq').onchange = e => escolherArquivo(e.target.files[0]);
+// A gravação é escolhida pela janela do Windows ou arrastada; o Python recebe o caminho e confere a duração.
+let arqVoz = null;
+const DROP_TXT = 'Arraste a gravação aqui ou clique para escolher', DROP_DICA = 'WAV, MP3, M4A, OGG, FLAC… · até 75 segundos de fala nítida';
+function arquivoVoz(info) {
+  if (!info) return;
+  const d = $('#drop'); d.classList.remove('sobre', 'ruim', 'bom');
+  arqVoz = info.ok ? info : null;
+  $('#dropNome').textContent = info.nome + (info.duracao ? ` · ${fmtDur(info.duracao)}` : '');
+  if (info.ok) {
+    d.classList.add('bom'); $('#dropDica').textContent = 'Gravação aceita. Clique para trocar.';
+    if (!$('#vnome').value) $('#vnome').value = info.nome.replace(/\.[^.]+$/, '');
+  } else { d.classList.add('ruim'); $('#dropDica').textContent = info.erro; toast(info.erro, 'err'); }
+}
+$('#drop').onclick = async () => { try { arquivoVoz(await api('escolher_audio')); } catch (e) { toast(e.message, 'err'); } };
 $('#drop').ondragover = e => { e.preventDefault(); $('#drop').classList.add('sobre'); };
 $('#drop').ondragleave = () => $('#drop').classList.remove('sobre');
-$('#drop').ondrop = e => { e.preventDefault(); $('#drop').classList.remove('sobre'); escolherArquivo(e.dataTransfer.files[0]); };
+$('#drop').ondrop = e => { e.preventDefault(); $('#drop').classList.remove('sobre'); $('#dropDica').textContent = 'Conferindo a gravação…'; };
 async function salvarVoz() {
-  const f = $('#varq')._f, nome = $('#vnome').value.trim();
-  if (!f) return toast('Escolha a gravação da voz.', 'err');
+  const nome = $('#vnome').value.trim();
+  if (!arqVoz) return toast('Escolha uma gravação de até 75 segundos.', 'err');
   if (!nome) return toast('Dê um nome para a voz.', 'err');
-  const fd = new FormData();
-  fd.append('nome', nome); fd.append('transcricao', $('#vtrans').value); fd.append('observacoes', $('#vobs').value); fd.append('arquivo', f);
   try {
-    const v = await api('/api/vozes', {method:'POST', body: fd});
-    toast(`Voz "${v.nome}" salva (${v.duracao}s).` + (v.duracao > 20 ? ' Dica: até 15 s costuma funcionar melhor.' : ''), 'ok');
-    ['#vnome', '#vtrans', '#vobs', '#varq'].forEach(s => $(s).value = ''); $('#varq')._f = null;
-    $('#dropNome').textContent = 'Arraste a gravação aqui ou clique para escolher';
+    const v = await api('salvar_voz', arqVoz.caminho, nome, $('#vtrans').value, $('#vobs').value);
+    toast(`Voz "${v.nome}" salva (${fmtDur(v.duracao)}).` + (v.transcricao ? '' : ' Dica: escreva a transcrição para melhorar o Qwen3-TTS.'), 'ok');
+    ['#vnome', '#vtrans', '#vobs'].forEach(s => $(s).value = ''); arqVoz = null;
+    $('#drop').classList.remove('ruim', 'bom'); $('#dropNome').textContent = DROP_TXT; $('#dropDica').textContent = DROP_DICA;
     carregarVozes();
   } catch (e) { toast(e.message, 'err'); }
 }
 async function editarVoz(id) {
   const v = VOZES.find(x => x.id === id);
   const nome = prompt('Nome da voz:', v.nome); if (nome === null) return;
-  const tr = prompt('Transcrição exata da gravação:', v.transcricao || ''); if (tr === null) return;
-  await api(`/api/vozes/${id}`, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nome, transcricao: tr})});
+  const tr = prompt('Transcrição exata de tudo o que é falado na gravação:', v.transcricao || ''); if (tr === null) return;
+  await api('editar_voz', id, {nome, transcricao: tr});
   carregarVozes();
 }
 async function apagarVoz(id) {
   const v = VOZES.find(x => x.id === id);
   if (!confirm(`Excluir a voz "${v.nome}"? A gravação dela será apagada.`)) return;
-  await api(`/api/vozes/${id}`, {method:'DELETE'}); carregarVozes();
+  await api('apagar_voz', id); carregarVozes();
 }
 
 // ---------- ajustes
@@ -681,38 +736,104 @@ function params() {
   if (motorSel === 'chatterbox') Object.assign(p, {expressividade: +$('#expressividade').value, cfg: +$('#cfg').value, temperatura: +$('#temperatura').value});
   return p;
 }
+function validar(m) {
+  if (!m?.instalado) { toast(`${m?.nome || motorSel} não está instalado. Rode o instalador.`, 'err'); return false; }
+  if (m.precisa_voz && !vozSel) { toast('O Qwen3-TTS precisa de uma voz salva. Escolha ou clone uma voz.', 'err'); return false; }
+  return true;
+}
+// "Sintetizar" sempre coloca o texto na fila: se nada estiver sendo gerado, ele começa na hora.
 async function gerar() {
-  const texto = $('#texto').value.trim(), m = ST.motores[motorSel];
+  const texto = $('#texto').value.trim();
   if (!texto) { $('#texto').focus(); return toast('Escreva o texto.', 'err'); }
-  if (!m?.instalado) return toast(`${m?.nome || motorSel} não está instalado. Rode o instalador.`, 'err');
-  if (m.precisa_voz && !vozSel) return toast('O Qwen3-TTS precisa de uma voz salva. Escolha ou clone uma voz.', 'err');
+  if (!validar(ST.motores[motorSel])) return;
+  const ocupado = itemAtivo() || pendentes().length;
   try {
-    const j = await api('/api/gerar', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({texto, motor: motorSel, voz: vozSel || null, params: params()})});
-    acompanhar(j.id);
+    const j = await api('adicionar', {texto, nome: $('#nomeAudio').value.trim(), motor: motorSel, voz: vozSel || null, params: params()});
+    FILA.push(j); $('#nomeAudio').value = '';
+    toast(ocupado ? `"${j.nome}" entrou na fila (posição ${pendentes().length}).` : 'Gerando o áudio…', 'ok');
+    status();
   } catch (e) { toast(e.message, 'err'); }
 }
-async function acompanhar(id) {
-  jobAtual = id; fecharPops();
-  $('#composer').classList.add('gerando'); $('#btnGerar').style.display = 'none'; $('#btnCancelar').style.display = ''; $('#cprog').style.display = 'block';
-  const t0 = Date.now();
-  while (jobAtual === id) {
-    let j; try { j = await api('/api/jobs/' + id); } catch (e) { break; }
-    const pct = j.total ? Math.round(((j.estado === 'finalizando' ? j.total : j.parte - 1) / j.total) * 100) : 3;
-    $('#cprogI').style.width = Math.max(pct, 3) + '%';
-    $('#cmsg').textContent = `${j.msg} · ${Math.round((Date.now() - t0) / 1000)} s` + (j.estado === 'carregando' ? ' · na primeira vez o modelo é carregado na placa' : '');
-    if (['concluido', 'erro', 'cancelado'].includes(j.estado)) {
-      if (j.estado === 'concluido') { mostrarTake(j.resultado, true); toast('Áudio pronto!', 'ok'); carregarHist(); }
-      if (j.estado === 'erro') toast(j.erro, 'err');
-      break;
-    }
-    await new Promise(r => setTimeout(r, 700));
+async function cancelarAtual() { const j = itemAtivo(); if (j) { await api('cancelar', j.id); status(); } }
+
+// Recebe a fila do Python, avisa o que terminou e redesenha
+function atualizarFila(nova) {
+  const antes = new Map(FILA.map(j => [j.id, j.estado]));
+  FILA = nova;
+  let terminou = false;
+  for (const j of FILA) {
+    const e0 = antes.get(j.id);
+    if (!e0 || e0 === j.estado || !(e0 === 'na fila' || ATIVOS.includes(e0))) continue;
+    if (j.estado === 'concluido') {
+      terminou = true;
+      mostrarTake(j.resultado);
+      toast(`Pronto: "${j.nome}"` + (pendentes().length ? ` · faltam ${pendentes().length}` : ''), 'ok');
+    } else if (j.estado === 'erro') toast(`Erro em "${j.nome}": ${j.erro}`, 'err');
   }
-  jobAtual = null; $('#cmsg').textContent = '';
-  $('#composer').classList.remove('gerando'); $('#btnGerar').style.display = ''; $('#btnCancelar').style.display = 'none'; $('#cprog').style.display = 'none';
-  status();
+  if (terminou) carregarHist();
+  desenharComposer();
+  const n = pendentes().length + (itemAtivo() ? 1 : 0);
+  $('#filaBadge').textContent = n; $('#filaBadge').classList.toggle('on', n > 0);
+  if ($('#pg-fila').classList.contains('on')) desenharFila();
 }
-async function cancelar() { if (jobAtual) await api(`/api/jobs/${jobAtual}/cancelar`, {method:'POST'}); }
+function desenharComposer() {
+  const j = itemAtivo(), resto = pendentes().length;
+  $('#btnCancelar').style.display = j ? '' : 'none';
+  $('#cprog').style.display = j ? 'block' : 'none';
+  $('#btnGerar').childNodes[1].textContent = j || resto ? 'Adicionar à fila' : 'Sintetizar áudio';
+  if (!j) { $('#cmsg').textContent = resto ? `${resto} na fila` : ''; return; }
+  $('#cprogI').style.width = Math.max(progresso(j), 3) + '%';
+  const seg = j.inicio ? Math.round(Date.now() / 1000 - j.inicio) : 0;
+  $('#cmsg').textContent = `${j.msg} · ${seg} s` + (resto ? ` · +${resto} na fila` : '') + (j.estado === 'carregando' ? ' · na primeira vez o modelo é carregado na placa' : '');
+  $('#cmsg').title = j.nome;
+}
+const progresso = j => j.total ? Math.round(((j.estado === 'finalizando' ? j.total : Math.max(j.parte - 1, 0)) / j.total) * 100) : 0;
+
+// ---------- página da fila
+function desenharFila() {
+  const ord = [...FILA.filter(j => ATIVOS.includes(j.estado)), ...pendentes(), ...FILA.filter(j => !ATIVOS.includes(j.estado) && j.estado !== 'na fila').reverse()];
+  const pend = pendentes();
+  $('#listaFila').innerHTML = ord.length ? ord.map(j => {
+    const ativo = ATIVOS.includes(j.estado), pos = pend.indexOf(j);
+    const num = ativo ? '<span class="spin"></span>' : j.estado === 'concluido' ? ic('check') : j.estado === 'erro' ? ic('alerta') : j.estado === 'cancelado' ? ic('x') : pos + 1;
+    const est = ativo ? `${esc(j.msg)}` : j.estado === 'na fila' ? 'Na fila' : j.estado === 'concluido' ? `Pronto · ${fmtDur(j.resultado?.duracao)}` : j.estado === 'erro' ? 'Erro' : 'Cancelado';
+    let bt = '';
+    if (j.estado === 'na fila') bt = `<button class="ibtn" title="Subir" ${pos === 0 ? 'disabled' : ''} onclick="moverFila('${j.id}',-1)">${ic('up')}</button>
+        <button class="ibtn" title="Descer" ${pos === pend.length - 1 ? 'disabled' : ''} onclick="moverFila('${j.id}',1)">${ic('down')}</button>
+        <button class="ibtn" title="Tirar da fila" onclick="removerFila('${j.id}')">${ic('x')}</button>`;
+    else if (ativo) bt = `<button class="btn sm" onclick="api('cancelar','${j.id}').then(status)">Cancelar</button>`;
+    else if (j.estado === 'concluido' && j.resultado) bt = `<button class="ibtn" title="Ouvir" onclick="tocar(urlAudio(FILA.find(x=>x.id==='${j.id}').resultado), this)">${ic('playo')}</button>
+        <button class="btn sm" onclick="salvar('${j.resultado.id}','wav')">${ic('save')}WAV</button><button class="btn sm" onclick="salvar('${j.resultado.id}','mp3')">${ic('save')}MP3</button>
+        <button class="ibtn" title="Tirar da lista" onclick="removerFila('${j.id}')">${ic('x')}</button>`;
+    else bt = `<button class="btn sm" onclick="repetirFila('${j.id}')">Tentar de novo</button><button class="ibtn" title="Tirar da lista" onclick="removerFila('${j.id}')">${ic('x')}</button>`;
+    return `<div class="box fitem ${ativo ? 'ativo' : j.estado.replace(' ', '')}">
+      <span class="fnum">${num}</span>
+      <div class="fx"><b title="${esc(j.texto)}">${esc(j.nome)}</b><small>${esc(j.voz_nome)} · ${esc(j.motor_nome)} · ${est}</small>
+        ${j.erro ? `<div class="ferr">${esc(j.erro)}</div>` : ''}${ativo ? `<div class="fbar"><i style="width:${Math.max(progresso(j), 3)}%"></i></div>` : ''}</div>
+      ${bt}</div>`;
+  }).join('') : '<div class="box vazio">A fila está vazia. Escreva um texto em "Gerar fala" e clique em Sintetizar, ou adicione arquivos .txt aqui.</div>';
+}
+async function moverFila(id, d) { await api('mover', id, d); status(); }
+async function removerFila(id) { await api('remover', id); status(); }
+async function limparFila() { await api('limpar_fila'); status(); }
+async function cancelarTudo() { if (!itemAtivo() && !pendentes().length) return; if (!confirm('Cancelar o áudio atual e tirar todos os textos da fila?')) return; await api('cancelar_tudo'); status(); }
+async function repetirFila(id) {
+  const j = FILA.find(x => x.id === id); if (!j) return;
+  try { await api('remover', id); await api('adicionar', {texto: j.texto, nome: j.nome, motor: j.motor, voz: j.voz, params: j.params}); status(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function importarVarios() {
+  if (!validar(ST.motores[motorSel])) return;
+  try {
+    const arqs = await api('escolher_textos'); if (!arqs?.length) return;
+    const lista = arqs.filter(a => a.texto.trim()).map(a => ({texto: a.texto, nome: a.nome, motor: motorSel, voz: vozSel || null, params: params()}));
+    if (!lista.length) return toast('Os arquivos escolhidos estão vazios.', 'err');
+    await api('adicionar_varios', lista);
+    toast(`${lista.length} texto${lista.length > 1 ? 's' : ''} na fila, com a voz "${vozAtual()?.nome || 'Voz padrão'}" e o ${ST.motores[motorSel].nome}.`, 'ok');
+    status();
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function mudarAlerta() { await api('mudar_alerta', $('#alerta').checked); }
 
 // ---------- player com forma de onda
 const som = $('#som'); let somBotao = null; const PICOS = {};
@@ -722,40 +843,34 @@ function iconePlay(b, tocando) {
   b.innerHTML = tocando ? b._orig.replace(/#i-play[o]?"/, '#i-pause"') : b._orig;
 }
 function tocar(url, botao) {
-  if (somBotao === botao && !som.paused) { som.pause(); return; }
-  if (somBotao === botao && som.src.endsWith(url)) { som.play().catch(() => {}); return; }
-  if (!som.src.endsWith(url)) som.src = url;
-  iconePlay(somBotao, false); somBotao = botao; som.play().catch(() => {});
+  if (somBotao === botao && som._url === url && !som.paused) { som.pause(); return; }
+  if (som._url !== url) { som._url = url; som.src = url; }
+  iconePlay(somBotao, false); somBotao = botao; som.play().catch(e => toast('Não consegui tocar o áudio: ' + e.message, 'err'));
 }
+function tocarHist(id, botao) { const h = HIST.find(x => x.id === id); if (h) tocar(urlAudio(h), botao); }
+const tocandoTake = () => takeAtual && som._url === urlAudio(takeAtual);
 som.onplay = () => iconePlay(somBotao, true);
 som.onpause = som.onended = () => iconePlay(somBotao, false);
-som.ontimeupdate = () => { if (takeAtual && som.src.includes(takeAtual.id)) { $('#takeTempo').textContent = `${fmtT(som.currentTime)} / ${fmtT(takeAtual.duracao)}`; desenharOnda(); } };
-function mostrarTake(r, tocarJa) {
+som.ontimeupdate = () => { if (tocandoTake()) { $('#takeTempo').textContent = `${fmtT(som.currentTime)} / ${fmtT(takeAtual.duracao)}`; desenharOnda(); } };
+// mostra o áudio pronto no player, sem tocar sozinho (o aviso de "terminou" é o alerta sonoro)
+function mostrarTake(r) {
+  if (!r) return;
   takeAtual = r; $('#take').classList.add('on');
   $('#takeTempo').textContent = fmtT(r.duracao);
-  $('#takeMeta').textContent = `${r.voz_nome} · ${r.motor_nome}`;
+  $('#takeMeta').textContent = `${r.nome || ''}${r.nome ? ' · ' : ''}${r.voz_nome} · ${r.motor_nome}`;
   $('#takeWav').onclick = () => salvar(r.id, 'wav'); $('#takeMp3').onclick = () => salvar(r.id, 'mp3'); $('#takeUra').onclick = () => salvar(r.id, 'ura');
   carregarOnda(r.id);
-  if (tocarJa) tocar(`/api/audio/${r.id}?t=${Date.now()}`, $('#takePlay'));
 }
-function tocarTake() { if (takeAtual) tocar(`/api/audio/${takeAtual.id}`, $('#takePlay')); }
+function tocarTake() { if (takeAtual) tocar(urlAudio(takeAtual), $('#takePlay')); }
 async function carregarOnda(id) {
-  if (!PICOS[id]) {
-    try {
-      const buf = await (await fetch('/api/audio/' + id)).arrayBuffer();
-      const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 22050);
-      const a = await ctx.decodeAudioData(buf), d = a.getChannelData(0), n = 140, passo = Math.floor(d.length / n) || 1, p = [];
-      for (let i = 0; i < n; i++) { let m = 0; for (let j = i * passo; j < (i + 1) * passo && j < d.length; j += 8) m = Math.max(m, Math.abs(d[j])); p.push(m); }
-      const mx = Math.max(...p, 0.01); PICOS[id] = p.map(x => x / mx);
-    } catch (e) { PICOS[id] = Array(140).fill(0.3); }
-  }
+  if (!PICOS[id]) { try { PICOS[id] = await api('picos', id); } catch (e) { PICOS[id] = Array(140).fill(0.3); } }
   desenharOnda();
 }
 function desenharOnda() {
   const c = $('#onda'); if (!takeAtual || !PICOS[takeAtual.id]) return;
   const dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; c.width = w * dpr; c.height = h * dpr;
   const g = c.getContext('2d'); g.scale(dpr, dpr);
-  const p = PICOS[takeAtual.id], n = Math.max(20, Math.floor(w / 4)), prog = som.src.includes(takeAtual.id) && som.duration ? som.currentTime / som.duration : 0;
+  const p = PICOS[takeAtual.id], n = Math.max(20, Math.floor(w / 4)), prog = tocandoTake() && som.duration ? som.currentTime / som.duration : 0;
   for (let i = 0; i < n; i++) {
     const v = p[Math.floor(i / n * p.length)], bh = Math.max(3, v * (h - 6)), x = i * (w / n);
     g.fillStyle = i / n <= prog ? '#cdbbe6' : '#5a5260';
@@ -764,32 +879,27 @@ function desenharOnda() {
 }
 $('#onda').onclick = e => {
   if (!takeAtual) return; const r = e.currentTarget.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
-  if (!som.src.includes(takeAtual.id)) { tocarTake(); som.addEventListener('loadedmetadata', () => som.currentTime = f * som.duration, {once:true}); }
+  if (!tocandoTake()) { tocarTake(); som.addEventListener('loadedmetadata', () => som.currentTime = f * som.duration, {once:true}); }
   else if (som.duration) som.currentTime = f * som.duration;
 };
 addEventListener('resize', desenharOnda);
 
 async function salvar(id, formato) {
-  if (window.pywebview?.api) {
-    try { const r = await window.pywebview.api.salvar(id, formato); if (r?.ok) toast('Salvo em ' + r.caminho, 'ok'); }
-    catch (e) { toast('Não consegui salvar: ' + e, 'err'); }
-  } else location.href = `/api/exportar/${id}?formato=${formato}`;
+  try { const r = await api('salvar', id, formato); if (r?.ok) toast('Salvo em ' + r.caminho, 'ok'); }
+  catch (e) { toast('Não consegui salvar: ' + e.message, 'err'); }
 }
-function abrirPasta(q) {
-  if (window.pywebview?.api) window.pywebview.api.abrir_pasta(q);
-  else toast('A pasta fica em: ' + (ST.pasta_dados || 'dados'));
-}
+function abrirPasta(q) { api('abrir_pasta', q).catch(e => toast(e.message, 'err')); }
 
 // ---------- historico
-async function carregarHist() { try { HIST = await api('/api/historico'); } catch (e) { return; } desenharHist(); desenharSide(); if ($('#pg-inicio').classList.contains('on')) desenharInicio(); }
+async function carregarHist() { try { HIST = await api('historico'); } catch (e) { return; } desenharHist(); desenharSide(); if ($('#pg-inicio').classList.contains('on')) desenharInicio(); }
 $('#busca').oninput = () => desenharHist();
 function desenharHist() {
   const q = $('#busca').value.trim().toLowerCase();
   const itens = HIST.filter(h => !q || h.texto.toLowerCase().includes(q) || (h.voz_nome || '').toLowerCase().includes(q));
   $('#listaHist').innerHTML = itens.length ? itens.map(h => `
     <div class="box hitem">
-      <div class="row"><button class="play" style="width:32px;height:32px" onclick="tocar('/api/audio/${h.id}', this)">${ic('play', 'i s')}</button>
-        <span class="tag">${esc(h.voz_nome)}</span><span class="tag">${esc(h.motor_nome)}</span><span class="tag">${fmtDur(h.duracao)}</span>
+      <div class="row"><button class="play" style="width:32px;height:32px" onclick="tocarHist('${h.id}', this)">${ic('play', 'i s')}</button>
+        ${h.nome ? `<b style="font-weight:600;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.nome)}</b>` : ''}<span class="tag">${esc(h.voz_nome)}</span><span class="tag">${esc(h.motor_nome)}</span><span class="tag">${fmtDur(h.duracao)}</span>
         <span class="esp"></span><span class="mut2" style="font-size:12px">${fmtData(h.data)}</span></div>
       <div class="t">${esc(h.texto)}</div>
       <div class="row"><button class="btn sm" onclick="salvar('${h.id}','wav')">${ic('save')}WAV</button><button class="btn sm" onclick="salvar('${h.id}','mp3')">${ic('save')}MP3</button>
@@ -803,9 +913,9 @@ function abrirTake(id) {
   $('#texto').value = h.texto; localStorage.setItem('texto', h.texto);
   if (ST.motores[h.motor]) { motorSel = h.motor; localStorage.setItem('motor', h.motor); }
   if (h.voz_id !== undefined) { vozSel = h.voz_id || ''; localStorage.setItem('voz', vozSel); }
-  ir('gerar'); desenharMotor(); desenharSide(); mostrarTake(h, false);
+  ir('gerar'); desenharMotor(); desenharSide(); mostrarTake(h);
 }
-async function apagarHist(id) { if (!confirm('Excluir este áudio do histórico?')) return; await api('/api/historico/' + id, {method:'DELETE'}); if (takeAtual?.id === id) { takeAtual = null; $('#take').classList.remove('on'); } carregarHist(); }
+async function apagarHist(id) { if (!confirm('Excluir este áudio do histórico?')) return; await api('apagar_hist', id); if (takeAtual?.id === id) { takeAtual = null; $('#take').classList.remove('on'); } carregarHist(); }
 
 // ---------- inicio
 function desenharInicio() {
@@ -816,23 +926,23 @@ function desenharInicio() {
       <div class="row"><button class="btn acc" onclick="novoTexto()">Começar ${ic('seta')}</button></div>`;
   $('#iniAudios').innerHTML = HIST.slice(0, 3).map(h => `<div class="mini-card"><span class="tile t-roxo" style="width:34px;height:34px">${ic('voz')}</span>
       <div class="tx"><b>${esc(h.texto)}</b><small>${esc(h.voz_nome)} · ${fmtDur(h.duracao)}</small></div>
-      <button class="ibtn" onclick="tocar('/api/audio/${h.id}', this)">${ic('playo')}</button></div>`).join('') || '<div class="mut2">Nenhum áudio ainda.</div>';
+      <button class="ibtn" onclick="tocarHist('${h.id}', this)">${ic('playo')}</button></div>`).join('') || '<div class="mut2">Nenhum áudio ainda.</div>';
   $('#iniVozes').innerHTML = VOZES.slice(0, 3).map(v => `<div class="mini-card"><span class="av g">${esc(ini(v.nome))}</span>
       <div class="tx"><b>${esc(v.nome)}</b><small>Voz clonada</small></div>
-      <button class="ibtn" onclick="tocar('/api/vozes/${v.id}/audio', this)">${ic('playo')}</button><button class="btn sm" onclick="usarVoz('${v.id}')">Usar voz</button></div>`).join('')
+      <button class="ibtn" onclick="tocar(urlVoz('${v.id}'), this)">${ic('playo')}</button><button class="btn sm" onclick="usarVoz('${v.id}')">Usar voz</button></div>`).join('')
     || `<div class="mini-card"><span class="av pad g">VP</span><div class="tx"><b>Voz padrão</b><small>Chatterbox pt-BR</small></div><button class="btn sm" onclick="usarVoz('')">Usar voz</button></div>`;
 }
 
 // ---------- inicio do app
 (async () => {
   if (localStorage.getItem('painel') === '0') painel(false);
+  DIRS = await api('info');
   await status();
   await carregarVozes();
   await carregarHist();
   desenharMotor();
   ir((TITULOS[localStorage.getItem('pg')] ? localStorage.getItem('pg') : 'inicio'));
-  setInterval(() => { if (!jobAtual) status(); }, 3000);
-  const st = ST.job_ativo; if (st) { ir('gerar'); acompanhar(st.id); }
+  setTimeout(ciclo, 800);
 })();
 </script>
 </body>

@@ -29,16 +29,19 @@ Clone o repositório e dê dois cliques em `instalar.bat`. Ele abre a mesma jane
 - Interface no estilo de estúdio: painel de vozes, editor de texto, controles de voz e emoção, player com forma de onda
 - Tela de abertura com barra de progresso enquanto o programa carrega
 - **Textos longos / audiolivros**: divide em frases, gera por partes e junta tudo num áudio só (com pausas ajustáveis)
-- **Clonagem de voz**: salve várias gravações e use nos dois motores
+- **Fila de textos**: adicione vários textos (ou vários arquivos .txt) e eles viram áudios um atrás do outro, sozinhos
+- **Alerta sonoro** quando cada áudio fica pronto e quando a fila acaba (o áudio não toca sozinho)
+- **Clonagem de voz**: gravações de até 75 segundos, usadas nos dois motores. Escreva a transcrição: no Qwen3-TTS ela melhora muito a semelhança
 - **Histórico** com player, busca e reaproveitamento do texto
 - Exportação em **WAV**, **MP3** e **URA** (WAV 8 kHz mono para telefonia)
 - Só um modelo fica carregado por vez, para caber em placas com pouca memória
+- Não abre servidor nem porta: a janela fala direto com o Python e os motores conversam pela entrada e saída do processo
 
 ## Estrutura
 ```
-estudio/app.py        servidor local (FastAPI) + janela (pywebview)
+estudio/app.py        janela (pywebview), fila de trabalhos e gerenciador dos motores
 estudio/abertura.py   tela de abertura com barra de progresso
-estudio/worker.py     roda dentro do ambiente de cada modelo
+estudio/worker.py     roda dentro do ambiente de cada modelo (pedidos pela entrada padrão)
 estudio/web/          interface (HTML/CSS/JS)
 instalador/           instalador gráfico (configurar.ps1) e script do Setup.exe (savitri.iss)
 qwen3/, chatterbox-ptbr/, cache-modelos/   criados pelo instalador (fora do Git)
@@ -53,7 +56,7 @@ O arquivo sai em `instalador\saida\`.
 ```bat
 set ESTUDIO_FAKE=1
 set ESTUDIO_DADOS=%TEMP%\savitri-teste
-estudio\.venv\Scripts\python.exe estudio\app.py --navegador
+estudio\.venv\Scripts\python.exe estudio\app.py
 ```
 
 ## Uso responsável

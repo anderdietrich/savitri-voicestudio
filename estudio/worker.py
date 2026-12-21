@@ -1,38 +1,36 @@
 # -*- coding: utf-8 -*-
 """
 Worker de um motor de voz. Roda DENTRO do ambiente Python do proprio modelo
-(qwen3/.venv ou chatterbox-ptbr/.venv) e atende pedidos do Estudio por HTTP local.
+(qwen3/.venv ou chatterbox-ptbr/.venv). Nao abre porta nenhuma: conversa com o
+Estudio pela entrada e saida padrao, uma linha JSON por pedido e por resposta.
 
-Rotas:
-  GET  /saude    -> estado do motor
-  POST /carregar -> carrega o modelo na placa de video (ou no processador)
-  POST /gerar    -> {"texto","ref_audio","ref_texto","params","saida"} grava um WAV em "saida"
-  POST /sair     -> encerra o processo
+Pedidos:
+  {"cmd": "carregar"}                                   -> carrega o modelo na placa (ou no processador)
+  {"cmd": "gerar", "texto", "ref_audio", "ref_texto", "params", "saida"}  -> grava um WAV em "saida"
+  {"cmd": "sair"}                                       -> encerra o processo
+Respostas: {"ok": true, ...} ou {"ok": false, "erro": "..."}
+Tudo o que as bibliotecas imprimem vai para a saida de erro (o log do motor).
 """
 import argparse
-import copy
 import json
 import os
 import sys
-import threading
 import time
 import traceback
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--motor", required=True, choices=["qwen3", "chatterbox", "fake"])
-ap.add_argument("--porta", type=int, required=True)
 ap.add_argument("--app-dir", default="")
 ap.add_argument("--modelo-qwen", default="Qwen/Qwen3-TTS-12Hz-0.6B-Base")
 ARGS = ap.parse_args()
+SO_CPU = os.environ.get("ESTUDIO_CPU") == "1"  # forca o processador (testes ou placa com problema)
 
-LOCK = threading.Lock()
 STATE = {"motor": ARGS.motor, "estado": "parado", "dispositivo": None, "erro": None}
 ENGINE = None
 
 
 def log(*a):
-    print(time.strftime("%H:%M:%S"), *a, flush=True)
+    print(time.strftime("%H:%M:%S"), *a, file=sys.stderr, flush=True)
 
 
 # ----------------------------------------------------------------- motores
@@ -47,10 +45,27 @@ class MotorFake:
 
     def gerar(self, texto, ref_audio, ref_texto, p):
         import numpy as np
+        if os.environ.get("ESTUDIO_FAKE_LENTO"):
+            time.sleep(float(os.environ["ESTUDIO_FAKE_LENTO"]))
         dur = max(0.4, len(texto) / 15.0)
         t = np.arange(int(self.sr * dur)) / self.sr
         f = 180 + (hash(texto) % 200)
         return self.sr, (0.3 * np.sin(2 * np.pi * f * t)).astype("float32")
+
+
+def _tem_placa():
+    import torch
+    return (not SO_CPU) and torch.cuda.is_available()
+
+
+def _nome_placa(dev):
+    if dev == "cpu":
+        return "cpu"
+    try:
+        import torch
+        return torch.cuda.get_device_name(0)
+    except Exception:  # noqa: BLE001
+        return str(dev)
 
 
 def _semente(seed):
@@ -69,7 +84,7 @@ class MotorQwen3:
     def carregar(self):
         import torch
         from qwen_tts import Qwen3TTSModel
-        if torch.cuda.is_available():
+        if _tem_placa():
             major, _ = torch.cuda.get_device_capability(0)
             dev, dt = "cuda:0", (torch.bfloat16 if major >= 8 else torch.float32)
         else:
@@ -81,7 +96,7 @@ class MotorQwen3:
             log("Pouca memoria na placa: usando o processador.")
             dev = "cpu"
             self.m = Qwen3TTSModel.from_pretrained(self.modelo_id, device_map=dev, dtype=torch.float32)
-        return dev if dev == "cpu" else torch.cuda.get_device_name(0)
+        return _nome_placa(dev)
 
     def gerar(self, texto, ref_audio, ref_texto, p):
         import numpy as np
@@ -112,7 +127,7 @@ class MotorChatterbox:
         if self.app_dir and self.app_dir not in sys.path:
             sys.path.insert(0, self.app_dir)
         from chatterbox.src.chatterbox.tts import ChatterboxTTS
-        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        dev = "cuda" if _tem_placa() else "cpu"
         try:
             self.m = ChatterboxTTS.from_pretrained(dev)
         except torch.cuda.OutOfMemoryError:
@@ -120,8 +135,10 @@ class MotorChatterbox:
             log("Pouca memoria na placa: usando o processador.")
             dev = "cpu"
             self.m = ChatterboxTTS.from_pretrained(dev)
-        self.conds_padrao = copy.deepcopy(getattr(self.m, "conds", None))
-        return dev if dev == "cpu" else torch.cuda.get_device_name(0)
+        # Guarda a voz padrao. Nao da para copiar (deepcopy) esses tensores, mas tambem nao precisa:
+        # ao usar outra referencia o modelo cria um objeto novo em self.m.conds e este fica intacto.
+        self.conds_padrao = getattr(self.m, "conds", None)
+        return _nome_placa(dev)
 
     def gerar(self, texto, ref_audio, ref_texto, p):
         import numpy as np
@@ -135,8 +152,9 @@ class MotorChatterbox:
         if ref_audio:
             kw["audio_prompt_path"] = ref_audio
         else:
-            # volta para a voz padrao (uma referencia anterior fica guardada no modelo)
-            self.m.conds = copy.deepcopy(self.conds_padrao)
+            if self.conds_padrao is None:
+                raise ValueError("O Chatterbox nao tem voz padrao. Escolha uma voz cadastrada.")
+            self.m.conds = self.conds_padrao  # volta para a voz padrao
         wav = self.m.generate(texto, **kw)
         a = wav.detach().float().cpu().numpy() if hasattr(wav, "detach") else np.asarray(wav)
         return int(self.m.sr), np.asarray(a, dtype="float32").squeeze()
@@ -152,20 +170,19 @@ def criar_motor():
 
 def carregar():
     global ENGINE
-    with LOCK:
-        if STATE["estado"] == "pronto":
-            return
-        STATE.update(estado="carregando", erro=None)
-        log("Carregando modelo", ARGS.motor)
-        try:
-            ENGINE = criar_motor()
-            STATE["dispositivo"] = ENGINE.carregar()
-            STATE["estado"] = "pronto"
-            log("Pronto em", STATE["dispositivo"])
-        except Exception as e:  # noqa: BLE001
-            traceback.print_exc()
-            STATE.update(estado="erro", erro=f"{type(e).__name__}: {e}")
-            raise
+    if STATE["estado"] == "pronto":
+        return
+    STATE.update(estado="carregando", erro=None)
+    log("Carregando modelo", ARGS.motor)
+    try:
+        ENGINE = criar_motor()
+        STATE["dispositivo"] = ENGINE.carregar()
+        STATE["estado"] = "pronto"
+        log("Pronto em", STATE["dispositivo"])
+    except Exception as e:  # noqa: BLE001
+        ENGINE = None
+        STATE.update(estado="erro", erro=f"{type(e).__name__}: {e}")
+        raise
 
 
 def gerar(d):
@@ -173,61 +190,60 @@ def gerar(d):
     import soundfile as sf
     if STATE["estado"] != "pronto":
         carregar()
-    with LOCK:
-        t0 = time.time()
-        sr, audio = ENGINE.gerar(d["texto"], d.get("ref_audio") or None,
-                                 (d.get("ref_texto") or "").strip() or None, d.get("params") or {})
-        audio = np.nan_to_num(audio).astype("float32")
-        sf.write(d["saida"], audio, sr, subtype="PCM_16")
-        dur = len(audio) / float(sr)
-        log(f"Gerado {dur:.1f}s de audio em {time.time() - t0:.1f}s")
-        return {"sr": sr, "duracao": dur}
+    t0 = time.time()
+    sr, audio = ENGINE.gerar(d["texto"], d.get("ref_audio") or None,
+                             (d.get("ref_texto") or "").strip() or None, d.get("params") or {})
+    audio = np.nan_to_num(audio).astype("float32")
+    sf.write(d["saida"], audio, sr, subtype="PCM_16")
+    dur = len(audio) / float(sr)
+    log(f"Gerado {dur:.1f}s de audio em {time.time() - t0:.1f}s")
+    return {"sr": sr, "duracao": dur}
 
 
-# ----------------------------------------------------------------- HTTP
-class H(BaseHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
+# ----------------------------------------------------------------- canal com o Estudio
+def main():
+    # O canal de respostas e uma copia da saida padrao original. Depois disso a saida padrao
+    # passa a apontar para a saida de erro, para nenhum print de biblioteca sujar o canal.
+    canal = os.fdopen(os.dup(1), "w", encoding="utf-8", buffering=1)
+    os.dup2(2, 1)
+    sys.stdout = sys.stderr
 
-    def _json(self, code, obj):
-        b = json.dumps(obj).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(b)))
-        self.end_headers()
-        self.wfile.write(b)
+    def responder(obj):
+        canal.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        canal.flush()
 
-    def do_GET(self):
-        if self.path == "/saude":
-            return self._json(200, STATE)
-        self._json(404, {"erro": "rota inexistente"})
-
-    def do_POST(self):
-        n = int(self.headers.get("Content-Length") or 0)
+    log(f"Worker {ARGS.motor} iniciado")
+    responder({"ok": True, "pronto_para_pedidos": True})
+    entrada = sys.stdin.buffer
+    while True:
+        linha = entrada.readline()
+        if not linha:  # o Estudio fechou: encerra junto
+            break
         try:
-            d = json.loads(self.rfile.read(n) or b"{}")
-        except Exception:  # noqa: BLE001
-            d = {}
+            d = json.loads(linha.decode("utf-8"))
+        except ValueError:
+            continue
+        cmd = d.get("cmd")
         try:
-            if self.path == "/carregar":
+            if cmd == "carregar":
                 carregar()
-                return self._json(200, STATE)
-            if self.path == "/gerar":
-                return self._json(200, gerar(d))
-            if self.path == "/sair":
-                self._json(200, {"ok": True})
-                threading.Thread(target=lambda: (time.sleep(0.2), os._exit(0)), daemon=True).start()
-                return
-            self._json(404, {"erro": "rota inexistente"})
+                responder({"ok": True, **STATE})
+            elif cmd == "gerar":
+                responder({"ok": True, **gerar(d)})
+            elif cmd == "sair":
+                responder({"ok": True})
+                break
+            else:
+                responder({"ok": False, "erro": f"pedido desconhecido: {cmd}"})
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             msg = f"{type(e).__name__}: {e}"
             if "OutOfMemory" in msg:
                 msg = ("A placa de video ficou sem memoria. Feche o Voice Studio e outros programas "
                        "pesados e tente de novo, ou use textos menores.")
-            self._json(500, {"erro": msg})
+            responder({"ok": False, "erro": msg})
+    os._exit(0)
 
 
 if __name__ == "__main__":
-    log(f"Worker {ARGS.motor} na porta {ARGS.porta}")
-    ThreadingHTTPServer(("127.0.0.1", ARGS.porta), H).serve_forever()
+    main()

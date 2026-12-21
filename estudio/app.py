@@ -155,6 +155,15 @@ MOTORES = {
         "precisa_voz": True,
     },
 }
+# Processos auxiliares (nao sao motores de voz): o Whisper usa o mesmo ambiente do Qwen3
+AUXILIARES = {
+    "whisper": {
+        "nome": "Transcrição (Whisper)",
+        "python": _py(BASE / "qwen3" / ".venv"),
+        "app_dir": BASE / "qwen3",
+    },
+}
+PROCESSOS = {**MOTORES, **AUXILIARES}
 
 
 def log(*a):
@@ -333,12 +342,12 @@ class Gerenciador:
 
     def __init__(self):
         self.procs = {}
-        self.estado = {m: {"estado": "parado", "dispositivo": None, "erro": None} for m in MOTORES}
+        self.estado = {m: {"estado": "parado", "dispositivo": None, "erro": None} for m in PROCESSOS}
         self.lock = threading.RLock()
-        self.canal = {m: threading.Lock() for m in MOTORES}
+        self.canal = {m: threading.Lock() for m in PROCESSOS}
 
     def instalado(self, m):
-        return FAKE or MOTORES[m]["python"].exists()
+        return FAKE or PROCESSOS[m]["python"].exists()
 
     def _vivo(self, m):
         p = self.procs.get(m)
@@ -346,7 +355,7 @@ class Gerenciador:
 
     def _pedir(self, m, dados):
         p = self.procs.get(m)
-        nome = MOTORES[m]["nome"]
+        nome = PROCESSOS[m]["nome"]
         if p is None or p.poll() is not None:
             raise RuntimeError(f"O motor {nome} não está rodando.")
         with self.canal[m]:
@@ -382,12 +391,12 @@ class Gerenciador:
     def garantir(self, m):
         with self.lock:
             if not self.instalado(m):
-                raise RuntimeError(f"{MOTORES[m]['nome']} não está instalado. Rode o instalador.")
-            for outro in MOTORES:
+                raise RuntimeError(f"{PROCESSOS[m]['nome']} não está instalado. Rode o instalador.")
+            for outro in PROCESSOS:
                 if outro != m and self._vivo(outro):
                     log("Descarregando", outro, "para liberar a placa")
                     self.parar(outro)
-            cfg = MOTORES[m]
+            cfg = PROCESSOS[m]
             if not self._vivo(m):
                 self.estado[m].update(estado="iniciando", erro=None)
                 py = sys.executable if FAKE else str(cfg["python"])
@@ -485,6 +494,7 @@ class Cancelado(Exception):
     pass
 
 
+PLACA = threading.Lock()  # a fila e a transcricao nao usam a placa de video ao mesmo tempo
 FILA = []  # todos os itens da sessao, na ordem; os "na fila" sao feitos um atras do outro
 FILA_LOCK = threading.Lock()
 FILA_TEM = threading.Event()
@@ -553,7 +563,8 @@ def trabalhador():
         if j is None:
             continue
         try:
-            j["resultado"] = sintetizar(j)
+            with PLACA:  # espera uma transcricao em andamento terminar
+                j["resultado"] = sintetizar(j)
             j.update(estado="concluido", msg="Pronto")
         except Cancelado:
             j.update(estado="cancelado", msg="Cancelado")
@@ -689,6 +700,28 @@ def analisar_audio(caminho):
     return info
 
 
+def transcrever(caminho):
+    """Escreve o que e falado na gravacao (Whisper). Converte antes para 16 kHz mono, o formato do Whisper."""
+    if not GER.instalado("whisper"):
+        raise ValueError("A transcrição usa o ambiente do Qwen3-TTS, que não está instalado. Rode o instalador.")
+    ocupado = any(j["estado"] in ATIVOS for j in FILA)
+    if ocupado or not PLACA.acquire(blocking=False):
+        raise ValueError("A placa de vídeo está gerando áudio. Espere a fila terminar e clique em Transcrever de novo.")
+    tmp = TMP / f"transcrever-{uuid.uuid4().hex[:6]}.wav"
+    try:
+        ffmpeg("-i", caminho, "-ac", "1", "-ar", "16000", "-t", str(int(LIMITE_VOZ) + 5), tmp)
+        t0 = time.time()
+        GER.garantir("whisper")
+        texto = GER._pedir("whisper", {"cmd": "transcrever", "audio": str(tmp)}).get("texto", "").strip()
+        log(f"Transcricao: {len(texto)} caracteres em {time.time() - t0:.1f}s")
+        if not texto:
+            raise ValueError("Não encontrei fala nessa gravação.")
+        return texto
+    finally:
+        PLACA.release()
+        tmp.unlink(missing_ok=True)
+
+
 def picos(caminho, n=140):
     try:
         a, _ = sf.read(str(caminho), dtype="float32", always_2d=True)
@@ -723,6 +756,7 @@ class Api:
                         for m, c in MOTORES.items()},
             "fila": fila,
             "alerta": config().get("alerta", True),
+            "transcricao": {**GER.estado["whisper"], "instalado": GER.instalado("whisper")},
         }
 
     def info(self):
@@ -730,7 +764,7 @@ class Api:
                 "limite_voz": LIMITE_VOZ}
 
     def descarregar(self, m):
-        if m in MOTORES:
+        if m in PROCESSOS:
             GER.parar(m)
         return {"ok": True}
 
@@ -844,6 +878,19 @@ class Api:
                 "observacoes": (observacoes or "").strip(), "duracao": round(dur, 1),
                 "criada": datetime.now().isoformat(timespec="seconds"), "arquivo_original": Path(caminho).name}
         gravar_json(d / "meta.json", meta)
+        return meta
+
+    def transcrever_arquivo(self, caminho):
+        return {"texto": transcrever(caminho)}
+
+    def transcrever_voz(self, vid):
+        """Transcreve a gravacao de uma voz ja salva e guarda o texto nela."""
+        p = VOZES / vid / "meta.json"
+        meta = ler_json(p, None)
+        if not meta:
+            raise ValueError("Voz não encontrada.")
+        meta["transcricao"] = transcrever(VOZES / vid / "ref.wav")
+        gravar_json(p, meta)
         return meta
 
     def editar_voz(self, vid, dados):

@@ -13,7 +13,7 @@ Tudo roda no seu computador (Windows com placa NVIDIA, ou só o processador, mai
 
 1. Baixe o **`SavitriVoiceStudio-Setup-x.y.z.exe`** em [Releases](https://github.com/anderdietrich/savitri-voicestudio/releases).
 2. Abra o arquivo e siga o assistente. Não precisa de administrador.
-3. No fim, deixe marcada a opção **Baixar e instalar os motores de voz agora**. Uma janela mostra o progresso de cada etapa (30 a 60 minutos na primeira vez, cerca de 15 GB de disco).
+3. No fim, deixe marcada a opção **Baixar e instalar os motores de voz agora**. Uma janela mostra o progresso de cada etapa (30 a 60 minutos na primeira vez, cerca de 17 GB de disco).
 4. Abra pelo atalho **Savitri VoiceStudio** na área de trabalho ou no menu Iniciar.
 
 > O Windows pode mostrar "O Windows protegeu o computador", porque o instalador não tem assinatura digital paga.
@@ -31,7 +31,7 @@ Clone o repositório e dê dois cliques em `instalar.bat`. Ele abre a mesma jane
 - **Textos longos / audiolivros**: divide em frases, gera por partes e junta tudo num áudio só (com pausas ajustáveis)
 - **Fila de textos**: adicione vários textos (ou vários arquivos .txt) e eles viram áudios um atrás do outro, sozinhos
 - **Alerta sonoro** quando cada áudio fica pronto e quando a fila acaba (o áudio não toca sozinho)
-- **Clonagem de voz**: gravações de até 75 segundos, usadas nos dois motores. Escreva a transcrição: no Qwen3-TTS ela melhora muito a semelhança
+- **Clonagem de voz**: gravações de até 75 segundos, usadas nos dois motores. A transcrição é escrita sozinha pelo **Whisper** (OpenAI, licença MIT) ao escolher a gravação; no Qwen3-TTS ela melhora muito a semelhança
 - **Histórico** com player, busca e reaproveitamento do texto
 - Exportação em **WAV**, **MP3** e **URA** (WAV 8 kHz mono para telefonia)
 - Só um modelo fica carregado por vez, para caber em placas com pouca memória
@@ -64,4 +64,4 @@ Clone apenas vozes de pessoas que autorizaram o uso (inclusive comercial), de pr
 A licença dos modelos não cobre os direitos sobre a voz de terceiros.
 
 ## Licença
-Código sob a licença [MIT](LICENSE). Os modelos têm licenças próprias: Chatterbox (MIT) e Qwen3-TTS (Apache-2.0).
+Código sob a licença [MIT](LICENSE). Os modelos têm licenças próprias: Chatterbox (MIT), Qwen3-TTS (Apache-2.0) e Whisper (MIT).

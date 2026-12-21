@@ -19,7 +19,7 @@ import time
 import traceback
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--motor", required=True, choices=["qwen3", "chatterbox", "fake"])
+ap.add_argument("--motor", required=True, choices=["qwen3", "chatterbox", "whisper", "fake"])
 ap.add_argument("--app-dir", default="")
 ap.add_argument("--modelo-qwen", default="Qwen/Qwen3-TTS-12Hz-0.6B-Base")
 ARGS = ap.parse_args()
@@ -51,6 +51,41 @@ class MotorFake:
         t = np.arange(int(self.sr * dur)) / self.sr
         f = 180 + (hash(texto) % 200)
         return self.sr, (0.3 * np.sin(2 * np.pi * f * t)).astype("float32")
+
+    def transcrever(self, caminho):
+        import soundfile as sf
+        return f"Transcrição simulada de {sf.info(caminho).duration:.1f} segundos."
+
+
+class MotorWhisper:
+    """Transcreve a gravacao de referencia (Whisper large-v3-turbo, licenca MIT)."""
+    modelo_id = "openai/whisper-large-v3-turbo"
+
+    def __init__(self):
+        self.p = None
+
+    def carregar(self):
+        import torch
+        from transformers import pipeline
+        dev = "cuda:0" if _tem_placa() else "cpu"
+        try:
+            self.p = pipeline("automatic-speech-recognition", model=self.modelo_id, device=dev,
+                              dtype=torch.float16 if dev != "cpu" else torch.float32)
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            log("Pouca memoria na placa: usando o processador.")
+            dev = "cpu"
+            self.p = pipeline("automatic-speech-recognition", model=self.modelo_id, device=dev, dtype=torch.float32)
+        return _nome_placa(dev)
+
+    def transcrever(self, caminho):
+        import soundfile as sf
+        a, sr = sf.read(caminho, dtype="float32", always_2d=True)  # o Estudio ja manda em 16 kHz mono
+        # Pedacos de 30 s COM marcas de tempo: nos testes foi o unico modo que nao perdeu frases
+        # (o modo longo e os pedacos sem marcas cortavam o fim ou pulavam trechos).
+        r = self.p({"raw": a.mean(axis=1), "sampling_rate": sr}, chunk_length_s=30, batch_size=4,
+                   return_timestamps=True, generate_kwargs={"language": "portuguese", "task": "transcribe"})
+        return " ".join(str(r.get("text", "")).split())
 
 
 def _tem_placa():
@@ -165,6 +200,8 @@ def criar_motor():
         return MotorQwen3(ARGS.modelo_qwen)
     if ARGS.motor == "chatterbox":
         return MotorChatterbox(ARGS.app_dir)
+    if ARGS.motor == "whisper":
+        return MotorWhisper()
     return MotorFake()
 
 
@@ -230,6 +267,13 @@ def main():
                 responder({"ok": True, **STATE})
             elif cmd == "gerar":
                 responder({"ok": True, **gerar(d)})
+            elif cmd == "transcrever":
+                if STATE["estado"] != "pronto":
+                    carregar()
+                t0 = time.time()
+                texto = ENGINE.transcrever(d["audio"])
+                log(f"Transcrito em {time.time() - t0:.1f}s: {len(texto)} caracteres")
+                responder({"ok": True, "texto": texto})
             elif cmd == "sair":
                 responder({"ok": True})
                 break

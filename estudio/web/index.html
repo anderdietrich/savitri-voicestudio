@@ -239,6 +239,9 @@ details.av2[open] summary::after{transform:rotate(-135deg)}
 .drop.ruim{border-color:var(--err);background:#2d1c20}
 .drop.ruim span{color:var(--err)}
 .drop.bom{border-color:var(--ok)}
+.lrow{display:flex;align-items:flex-end;gap:10px}
+.lrow label{flex:1}
+.lrow .btn{margin-bottom:5px}
 .txthead .nome{height:28px;width:240px;font-size:12.5px;margin-right:6px;border-radius:8px}
 
 .toast{position:fixed;left:50%;top:60px;transform:translate(-50%,-14px);opacity:0;pointer-events:none;background:#2f2a33;border:1px solid var(--line2);border-radius:12px;padding:10px 16px;max-width:560px;z-index:60;transition:.2s;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0008}
@@ -404,8 +407,9 @@ details.av2[open] summary::after{transform:rotate(-135deg)}
               <div class="drop" id="drop"><svg class="i" style="width:26px;height:26px"><use href="#i-clone"/></svg>
                 <b id="dropNome">Arraste a gravação aqui ou clique para escolher</b><span id="dropDica">WAV, MP3, M4A, OGG, FLAC… · até 75 segundos de fala nítida</span></div>
               <label>Nome</label><input class="inp" id="vnome" placeholder="Ex.: Ana — atendimento">
-              <label>Transcrição exata de tudo o que é falado na gravação</label>
-              <textarea class="inp" id="vtrans" rows="4" placeholder="Muito importante no Qwen3-TTS: sem a transcrição ele copia só o timbre e a voz fica menos parecida."></textarea>
+              <div class="lrow"><label>Transcrição exata de tudo o que é falado na gravação</label>
+                <button class="btn sm" id="btnTransc" onclick="transcreverNova()" title="Escreve automaticamente o que é falado na gravação (Whisper)"><svg class="i s"><use href="#i-texto"/></svg>Transcrever</button></div>
+              <textarea class="inp" id="vtrans" rows="4" placeholder="Muito importante no Qwen3-TTS: sem a transcrição ele copia só o timbre e a voz fica menos parecida. Ao escolher a gravação, o texto é escrito automaticamente; confira e corrija."></textarea>
               <label>Observações (opcional)</label><input class="inp" id="vobs" placeholder="Ex.: autorização assinada em 10/12/2026">
               <div class="aviso"><svg class="i s"><use href="#i-alerta"/></svg><div>Use fala clara, sem música nem eco. Só clone vozes de quem <b>autorizou o uso</b>, inclusive comercial.</div></div>
               <div class="row" style="margin-top:16px"><button class="btn acc" onclick="salvarVoz()"><svg class="i s"><use href="#i-check"/></svg>Salvar voz</button>
@@ -578,6 +582,10 @@ function desenharPopMotores() {
         ${m.instalado ? esc(NOMES_EST[m.estado] || m.estado) : 'não instalado'}${m.dispositivo ? ' · ' + esc(m.dispositivo) : ''}</div>
         ${m.erro ? `<div style="color:var(--err);font-size:12px">${esc(m.erro)}</div>` : ''}</div>
       ${m.estado === 'pronto' ? `<button class="btn sm" onclick="descarregar('${k}')">Liberar</button>` : ''}</div>`).join('') +
+    (ST.transcricao && ST.transcricao.estado !== 'parado' ? `
+    <div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="tile t-azul" style="width:32px;height:32px">${ic('texto')}</span>
+      <div style="flex:1;min-width:0"><b style="font-weight:600">Transcrição (Whisper)</b><div class="mut" style="font-size:12px">${esc(NOMES_EST[ST.transcricao.estado] || ST.transcricao.estado)}${ST.transcricao.dispositivo ? ' · ' + esc(ST.transcricao.dispositivo) : ''}</div></div>
+      ${ST.transcricao.estado === 'pronto' ? `<button class="btn sm" onclick="descarregar('whisper')">Liberar</button>` : ''}</div>` : '') +
     `<hr><button class="btn sm" onclick="abrirPasta('logs')">${ic('pasta')}Abrir logs</button>`;
 }
 async function descarregar(m) { await api('descarregar', m); status(); }
@@ -608,8 +616,9 @@ async function carregarVozes() {
     <div class="box vcard">
       <div class="row" style="flex-wrap:nowrap"><span class="av g">${esc(ini(v.nome))}</span><div style="flex:1;min-width:0"><b>${esc(v.nome)}</b><div class="mut2" style="font-size:12px">Voz clonada · ${v.duracao}s</div></div>
         <button class="play" style="width:32px;height:32px" onclick="tocar(urlVoz('${v.id}'), this)">${ic('play', 'i s')}</button></div>
-      <p>${v.transcricao ? esc(v.transcricao) : '<i style="color:var(--warn)">Sem transcrição: no Qwen3-TTS a voz fica menos parecida. Clique em Editar para escrever o que é falado na gravação.</i>'}${v.observacoes ? '<br>📝 ' + esc(v.observacoes) : ''}</p>
+      <p>${v.transcricao ? esc(v.transcricao) : '<i style="color:var(--warn)">Sem transcrição: no Qwen3-TTS a voz fica menos parecida. Clique em Transcrever.</i>'}${v.observacoes ? '<br>📝 ' + esc(v.observacoes) : ''}</p>
       <div class="row"><button class="btn sm acc" onclick="usarVoz('${v.id}')">Usar voz</button><button class="btn sm" onclick="editarVoz('${v.id}')">${ic('lapis')}Editar</button>
+        <button class="btn sm" onclick="transcreverVoz('${v.id}', this)" title="Escreve automaticamente o que é falado na gravação">${ic('texto')}${v.transcricao ? 'Transcrever de novo' : 'Transcrever'}</button>
         <span class="esp"></span><button class="btn sm dan" onclick="apagarVoz('${v.id}')">${ic('lixo')}Excluir</button></div>
     </div>`).join('') : '<div class="box vazio">Nenhuma voz salva ainda. Envie uma gravação ao lado.</div>';
 }
@@ -663,7 +672,36 @@ function arquivoVoz(info) {
   if (info.ok) {
     d.classList.add('bom'); $('#dropDica').textContent = 'Gravação aceita. Clique para trocar.';
     if (!$('#vnome').value) $('#vnome').value = info.nome.replace(/\.[^.]+$/, '');
+    if (!$('#vtrans').value.trim() && ST.transcricao?.instalado) transcreverNova();  // escreve o texto sozinho
   } else { d.classList.add('ruim'); $('#dropDica').textContent = info.erro; toast(info.erro, 'err'); }
+}
+// ---------- transcrição automática (Whisper)
+const AVISO_TRANSC = 'Na primeira vez o modelo de transcrição é carregado na placa (até 1 minuto).';
+function ocupado(b, sim, txt) {
+  if (!b) return;
+  if (sim) { b._html = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="spin"></span>${txt}`; }
+  else if (b._html) { b.disabled = false; b.innerHTML = b._html; }
+}
+async function transcreverNova() {
+  if (!arqVoz) return toast('Escolha primeiro a gravação da voz.', 'err');
+  const b = $('#btnTransc'), alvo = arqVoz.caminho;
+  if (b.disabled) return;
+  ocupado(b, true, 'Transcrevendo…'); $('#vtrans').placeholder = 'Transcrevendo a gravação… ' + AVISO_TRANSC;
+  try {
+    const r = await api('transcrever_arquivo', alvo);
+    if (arqVoz?.caminho === alvo) { $('#vtrans').value = r.texto; toast('Transcrição pronta. Confira e corrija o que precisar antes de salvar.', 'ok'); }
+  } catch (e) { toast(e.message, 'err'); }
+  ocupado(b, false); $('#vtrans').placeholder = 'Escreva exatamente o que é falado na gravação.';
+}
+async function transcreverVoz(id, b) {
+  const v = VOZES.find(x => x.id === id);
+  if (v?.transcricao && !confirm(`Trocar a transcrição atual da voz "${v.nome}" por uma nova, automática?`)) return;
+  ocupado(b, true, 'Transcrevendo…'); toast('Transcrevendo a gravação. ' + AVISO_TRANSC);
+  try {
+    const m = await api('transcrever_voz', id);
+    toast(`Transcrição de "${m.nome}" salva. Confira em Editar se precisar corrigir.`, 'ok');
+    await carregarVozes();
+  } catch (e) { toast(e.message, 'err'); ocupado(b, false); }
 }
 $('#drop').onclick = async () => { try { arquivoVoz(await api('escolher_audio')); } catch (e) { toast(e.message, 'err'); } };
 $('#drop').ondragover = e => { e.preventDefault(); $('#drop').classList.add('sobre'); };

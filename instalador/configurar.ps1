@@ -149,7 +149,7 @@ $livreGB = 0
 try { $livreGB = [math]::Round((Get-PSDrive ($Base.Substring(0, 1))).Free / 1GB, 1) } catch {}
 $itens = @(
     @("O que vai acontecer", "O instalador baixa o Python, os dois motores de voz e os modelos de inteligência artificial. Tudo fica nesta pasta, no seu computador."),
-    @("Tempo e espaço", "Leva de 30 a 60 minutos na primeira vez, conforme a internet. Precisa de cerca de 15 GB livres (você tem $livreGB GB livres)."),
+    @("Tempo e espaço", "Leva de 30 a 60 minutos na primeira vez, conforme a internet. Precisa de cerca de 17 GB livres (você tem $livreGB GB livres)."),
     @("Placa de vídeo", "Com placa NVIDIA o áudio sai bem mais rápido. Sem ela, funciona pelo processador, mais devagar."),
     @("Pode usar o computador", "Deixe esta janela aberta. Se a internet cair, clique em Tentar de novo: o que já foi baixado é aproveitado.")
 )
@@ -250,6 +250,8 @@ $ETAPAS = @(
     @{ F = 1; N = "Verificando a placa de vídeo"; P = 1; A = { Cmd $QPY @("-c", $codPlaca) } },
     @{ F = 1; N = "Baixando o modelo Qwen3-TTS 0.6B (~2,4 GB)"; P = 14; D = "models--Qwen--Qwen3-TTS-12Hz-0.6B-Base"; GB = 2.4
        A = { Cmd $QPY @("-c", "from huggingface_hub import snapshot_download as d; print(d('Qwen/Qwen3-TTS-12Hz-0.6B-Base'))") } },
+    @{ F = 1; N = "Baixando o modelo de transcrição Whisper (~1,6 GB)"; P = 9; D = "models--openai--whisper-large-v3-turbo"; GB = 1.6
+       A = { Cmd $QPY @("-c", "from huggingface_hub import snapshot_download as d; print(d('openai/whisper-large-v3-turbo', allow_patterns=['*.json','*.safetensors','*.txt']))") } },
     @{ F = 2; N = "Criando o ambiente Python 3.11"; P = 2; A = { New-Item -ItemType Directory -Force $CB | Out-Null; Cmd $UV @("venv", "--python", "3.11", "--allow-existing", (Join-Path $CB ".venv")) } },
     @{ F = 2; N = "Baixando o PyTorch 2.8 para placa NVIDIA (~2,5 GB)"; P = 12; A = { Cmd $UV @("pip", "install", "--python", $CPY, "torch==2.8.0", "torchaudio==2.8.0", "--index-url", $Torch) } },
     @{ F = 2; N = "Instalando o huggingface_hub"; P = 1; A = { Cmd $UV @("pip", "install", "--python", $CPY, "huggingface_hub") } },
@@ -499,8 +501,8 @@ $F.Add_Shown({
         [Windows.Forms.MessageBox]::Show($F, "Feche e abra o instalador sem 'Executar como administrador'. O uv (gerenciador de Python) não instala em modo administrador.",
             "Savitri VoiceStudio", "OK", "Warning") | Out-Null
     }
-    if ($livreGB -gt 0 -and $livreGB -lt 15) {
-        [Windows.Forms.MessageBox]::Show($F, "Há só $livreGB GB livres no disco. A instalação precisa de cerca de 15 GB.", "Savitri VoiceStudio", "OK", "Warning") | Out-Null
+    if ($livreGB -gt 0 -and $livreGB -lt 17) {
+        [Windows.Forms.MessageBox]::Show($F, "Há só $livreGB GB livres no disco. A instalação precisa de cerca de 17 GB.", "Savitri VoiceStudio", "OK", "Warning") | Out-Null
     }
     if ($Auto) { Comecar }
 })

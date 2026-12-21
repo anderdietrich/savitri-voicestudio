@@ -12,7 +12,7 @@ O QUE ESTE INSTALADOR FAZ
 
 REQUISITOS
 - Windows 10 ou 11, 64 bits.
-- Cerca de 15 GB livres no disco.
+- Cerca de 17 GB livres no disco.
 - Internet: o download tem cerca de 10 GB e leva de 30 a 60 minutos.
 - Recomendado: placa de vídeo NVIDIA. Sem ela, o programa usa o processador e fica mais lento.
 
